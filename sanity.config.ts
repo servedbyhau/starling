@@ -4,9 +4,11 @@
 import { viVNLocale } from "@sanity/locale-vi-vn";
 import { visionTool } from "@sanity/vision";
 import { defineConfig } from "sanity";
+import { presentationTool } from "sanity/presentation";
 import { structureTool } from "sanity/structure";
 
 import { apiVersion, dataset, projectId, studioBasePath } from "./src/sanity/env";
+import { resolve } from "./src/sanity/presentation";
 import { schemaTypes, SINGLETONS } from "./src/sanity/schemaTypes";
 import { structure } from "./src/sanity/structure";
 
@@ -29,6 +31,12 @@ export default defineConfig({
   },
   plugins: [
     structureTool({ structure }),
+    // Side-by-side editing: the real site with unpublished changes next to the form.
+    presentationTool({
+      title: "Xem trực quan",
+      resolve,
+      previewUrl: { previewMode: { enable: "/api/draft-mode/enable" } },
+    }),
     viVNLocale(),
     // GROQ playground for development only.
     ...(process.env.NODE_ENV === "development" ? [visionTool({ defaultApiVersion: apiVersion })] : []),

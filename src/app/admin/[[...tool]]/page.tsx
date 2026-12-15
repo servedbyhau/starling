@@ -20,7 +20,9 @@ export default function AdminPage() {
   return (
     <>
       <NextStudio config={config} />
-      <SanityLive />
+      {/* Published changes only. With draft events (the admin preview turns draft mode on for
+          this origin) every keystroke would refresh the admin page and blank it while typing. */}
+      <SanityLive includeDrafts={false} />
     </>
   );
 }

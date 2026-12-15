@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { stegaClean } from "next-sanity";
 
 import { SiteChrome } from "@/components/sites/starling/SiteChrome";
 import { getSettings } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { siteName, seo } = await getSettings();
+  // stegaClean: no click-to-edit markers in the tab title while previewing drafts.
+  const { siteName, seo } = stegaClean(await getSettings());
   return {
     title: { default: `${siteName} — Illustrator, Motion & Graphic Designer`, template: `%s — ${siteName}` },
     ...(seo.description ? { description: seo.description } : {}),

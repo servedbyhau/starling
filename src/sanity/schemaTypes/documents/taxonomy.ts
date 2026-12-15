@@ -16,7 +16,7 @@ export const category = defineType({
       name: "slug",
       title: "Đường dẫn",
       type: "slug",
-      description: "Dùng trong địa chỉ bộ lọc, ví dụ /work?category=illustration. Bấm Generate.",
+      description: "Dùng trong địa chỉ bộ lọc, ví dụ /work?category=illustration. Bấm Tạo.",
       options: { source: "title", maxLength: 60 },
       validation: (rule) => rule.required(),
     }),

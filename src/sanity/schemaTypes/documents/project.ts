@@ -22,7 +22,7 @@ export const project = defineType({
       title: "Đường dẫn",
       type: "slug",
       group: "main",
-      description: "Phần cuối địa chỉ trang, ví dụ gitlab-duo → /work/gitlab-duo. Bấm Generate để tạo từ tên.",
+      description: "Phần cuối địa chỉ trang, ví dụ gitlab-duo → /work/gitlab-duo. Bấm Tạo để tạo từ tên.",
       options: { source: "title", maxLength: 80 },
       validation: (rule) => rule.required(),
     }),
@@ -106,7 +106,7 @@ export const project = defineType({
       title: "Các khối nội dung",
       type: "array",
       group: "content",
-      description: "Thêm khối bằng nút Add item, kéo biểu tượng ⋮⋮ để đổi thứ tự.",
+      description: "Thêm khối bằng nút “Thêm phần tử…”, kéo biểu tượng ⋮⋮ để đổi thứ tự. Mở tab “Xem trực quan” để thấy trang thay đổi ngay khi sửa.",
       of: [
         defineArrayMember({ type: "mediaFull" }),
         defineArrayMember({ type: "mediaPair" }),

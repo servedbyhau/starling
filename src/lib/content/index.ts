@@ -12,7 +12,7 @@ import {
   SETTINGS_QUERY,
 } from "./queries";
 import type { PROJECT_QUERY_RESULT, PROJECTS_QUERY_RESULT } from "./sanity.types";
-import { sanityFetch } from "./sanity";
+import { fetchContent } from "./fetch";
 import type {
   AboutPage,
   Block,
@@ -113,12 +113,12 @@ const isPresent = <T>(value: T | null | undefined): value is T => value !== null
 /* ---------- Public API ---------- */
 
 export async function getProjects(): Promise<ProjectCard[]> {
-  const { data } = await sanityFetch({ query: PROJECTS_QUERY, stega: false });
+  const data = await fetchContent(PROJECTS_QUERY);
   return data.map(toCard).filter(isPresent);
 }
 
 export async function getProject(slug: string): Promise<Project | null> {
-  const [{ data: raw }, all] = await Promise.all([sanityFetch({ query: PROJECT_QUERY, params: { slug }, stega: false }), getProjects()]);
+  const [raw, all] = await Promise.all([fetchContent(PROJECT_QUERY, { slug }), getProjects()]);
   if (!raw) return null;
   const card = toCard(raw);
   if (!card) return null;
@@ -146,12 +146,14 @@ export async function getProject(slug: string): Promise<Project | null> {
 }
 
 export async function getCategories(): Promise<Category[]> {
-  const { data } = await sanityFetch({ query: CATEGORIES_QUERY, stega: false });
+  const data = await fetchContent(CATEGORIES_QUERY);
   return data;
 }
 
+/** For generateStaticParams at build time: published projects only, no request needed. */
 export async function getProjectSlugs(): Promise<string[]> {
-  return (await getProjects()).map((p) => p.slug);
+  const data = await fetchContent(PROJECTS_QUERY, {}, { published: true });
+  return data.map(toCard).filter(isPresent).map((p) => p.slug);
 }
 
 const DEFAULT_SETTINGS: Settings = {
@@ -163,7 +165,7 @@ const DEFAULT_SETTINGS: Settings = {
 };
 
 export async function getSettings(): Promise<Settings> {
-  const { data } = await sanityFetch({ query: SETTINGS_QUERY, stega: false });
+  const data = await fetchContent(SETTINGS_QUERY);
   if (!data) return DEFAULT_SETTINGS;
   return {
     siteName: data.siteName || DEFAULT_SETTINGS.siteName,
@@ -176,7 +178,7 @@ export async function getSettings(): Promise<Settings> {
 }
 
 export async function getHomePage(): Promise<HomePage> {
-  const { data } = await sanityFetch({ query: HOME_QUERY, stega: false });
+  const data = await fetchContent(HOME_QUERY);
   const selected = (data?.selectedWorks ?? []).map(toCard).filter(isPresent);
   return {
     heroTitle: data?.heroTitle ?? "",
@@ -197,7 +199,7 @@ export async function getHomePage(): Promise<HomePage> {
 }
 
 export async function getAboutPage(): Promise<AboutPage> {
-  const { data } = await sanityFetch({ query: ABOUT_QUERY, stega: false });
+  const data = await fetchContent(ABOUT_QUERY);
   return {
     title: data?.title ?? "",
     name: data?.name || "Starling",
@@ -207,7 +209,7 @@ export async function getAboutPage(): Promise<AboutPage> {
 }
 
 export async function getPlaygroundPage(): Promise<PlaygroundPage> {
-  const { data } = await sanityFetch({ query: PLAYGROUND_QUERY, stega: false });
+  const data = await fetchContent(PLAYGROUND_QUERY);
   return { title: data?.title ?? "", intro: data?.intro ?? undefined, items: mediaList(data?.items) };
 }
 

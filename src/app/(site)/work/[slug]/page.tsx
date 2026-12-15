@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { stegaClean } from "next-sanity";
 
 import { ProjectPage } from "@/components/sites/starling/ProjectPage";
 import { getProject, getProjectSlugs } from "@/lib/content";
@@ -10,7 +11,8 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
-  const project = await getProject((await params).slug);
+  // stegaClean: no click-to-edit markers in the tab title while previewing drafts.
+  const project = stegaClean(await getProject((await params).slug));
   if (!project) return {};
   const { image, description } = project.seo;
   return {
