@@ -15,8 +15,9 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   const { image, description } = project.seo;
   return {
     title: project.subtitle ? `${project.title} — ${project.subtitle}` : project.title,
-    description,
-    openGraph: { images: image ? [{ url: image.url, width: image.width, height: image.height }] : undefined },
+    // Left out when empty so the site-wide description from the layout applies.
+    ...(description ? { description } : {}),
+    ...(image ? { openGraph: { images: [{ url: image.url, width: image.width, height: image.height }] } } : {}),
   };
 }
 

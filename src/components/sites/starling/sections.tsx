@@ -7,7 +7,7 @@ import { mailto } from "./mailto";
 import { MediaFill } from "./Media";
 import s from "./starling.module.css";
 
-function WorkCard({ work, priority }: { work: ProjectCard; priority?: boolean }) {
+function WorkCard({ work, priority, heading: Title }: { work: ProjectCard; priority?: boolean; heading: "h2" | "h3" }) {
   return (
     <Link
       href={`/work/${work.slug}`}
@@ -26,7 +26,7 @@ function WorkCard({ work, priority }: { work: ProjectCard; priority?: boolean })
           ))}
         </ul>
       )}
-      <h3 className={s.cardTitle}>{work.title}</h3>
+      <Title className={s.cardTitle}>{work.title}</Title>
     </Link>
   );
 }
@@ -53,7 +53,12 @@ export function WorksSection({
       {filter}
       <div className={s.grid}>
         {works.map((work, i) => (
-          <WorkCard key={work.slug} work={work} priority={headingLevel === "h1" && i < 2} />
+          <WorkCard
+            key={work.slug}
+            work={work}
+            priority={headingLevel === "h1" && i < 2}
+            heading={headingLevel === "h1" ? "h2" : "h3"}
+          />
         ))}
       </div>
     </section>

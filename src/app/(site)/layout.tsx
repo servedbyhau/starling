@@ -7,10 +7,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const { siteName, seo } = await getSettings();
   return {
     title: { default: `${siteName} — Illustrator, Motion & Graphic Designer`, template: `%s — ${siteName}` },
-    description: seo.description,
+    ...(seo.description ? { description: seo.description } : {}),
     openGraph: {
       siteName,
-      images: seo.image ? [{ url: seo.image.url, width: seo.image.width, height: seo.image.height }] : undefined,
+      ...(seo.image ? { images: [{ url: seo.image.url, width: seo.image.width, height: seo.image.height }] } : {}),
     },
   };
 }

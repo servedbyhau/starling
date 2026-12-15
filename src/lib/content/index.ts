@@ -101,6 +101,13 @@ function toBlock(raw: RawProject["blocks"][number]): Block | null {
   }
 }
 
+/** First ~160 characters of a text, cut at a word, for meta descriptions. */
+function excerpt(text: string | null | undefined, max = 160) {
+  const flat = (text ?? "").replace(/\s+/g, " ").trim();
+  if (flat.length <= max) return flat;
+  return `${flat.slice(0, flat.lastIndexOf(" ", max - 1))}…`;
+}
+
 const isPresent = <T>(value: T | null | undefined): value is T => value !== null && value !== undefined;
 
 /* ---------- Public API ---------- */
@@ -130,7 +137,10 @@ export async function getProject(slug: string): Promise<Project | null> {
     challenge: raw.challenge ?? undefined,
     solution: raw.solution ?? undefined,
     blocks: raw.blocks.map(toBlock).filter(isPresent),
-    seo: { description: raw.seoDescription ?? undefined, image: toImage(raw.seoImage) ?? card.cover.image },
+    seo: {
+      description: raw.seoDescription || excerpt(raw.challenge) || undefined,
+      image: toImage(raw.seoImage) ?? card.cover.image,
+    },
     next: next ? { slug: next.slug, title: next.title } : null,
   };
 }
