@@ -24,7 +24,13 @@ export const resolve: PresentationPluginOptions["resolve"] = {
         return { locations };
       },
     }),
-    homePage: page("Trang chủ", "/"),
+    // The Work page repeats the home headline.
+    homePage: defineLocations({
+      locations: [
+        { title: "Trang chủ", href: "/" },
+        { title: "Work", href: "/work" },
+      ],
+    }),
     aboutPage: page("About", "/about"),
     playgroundPage: page("Playground", "/playground"),
     category: page("Work", "/work"),

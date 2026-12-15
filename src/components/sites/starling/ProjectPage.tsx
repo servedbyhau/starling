@@ -19,10 +19,24 @@ function Meta({ label, values }: { label: string; values: string[] }) {
   );
 }
 
+/** ← Back to the Work page and Next → to the following project. */
+function CaseNav({ next, top = false }: { next: Project["next"]; top?: boolean }) {
+  return (
+    <nav className={top ? s.caseNav : `${s.caseNav} ${s.caseNavBottom}`} aria-label="Projects">
+      <Link href="/work">← Back</Link>
+      {!top && <a href="#top">Back to Top ↑</a>}
+      {next ? <Link href={`/work/${next.slug}`}>Next →</Link> : <span />}
+    </nav>
+  );
+}
+
 /** A project page: fixed header part (title, hero, facts, challenge, solution), then the owner's blocks. */
 export function ProjectPage({ project }: { project: Project }) {
   const meta = [
-    { label: "Team", values: project.team.map((m) => (m.role ? `${m.name} — ${m.role}` : m.name)) },
+    {
+      label: "Team",
+      values: project.team.map((m) => (m.role ? `${m.name} — ${m.role}` : m.name)),
+    },
     { label: "Client", values: project.client ? [project.client] : [] },
     { label: "Industry", values: project.industry },
     { label: "Service", values: project.service },
@@ -34,49 +48,40 @@ export function ProjectPage({ project }: { project: Project }) {
   ].filter((b): b is { label: string; text: string } => Boolean(b.text));
 
   return (
-    <>
-      <article className={`${s.caseStudy} ${s.pageTop}`}>
-        <h1 className={s.caseTitle}>
-          {project.title}
-          {project.subtitle && <span>{project.subtitle}</span>}
-        </h1>
+    <article className={s.caseStudy}>
+      <CaseNav next={project.next} top />
+      <h1 className={s.caseTitle}>
+        {project.title}
+        {project.subtitle && <span>{project.subtitle}</span>}
+      </h1>
 
-        <div className={s.caseHero}>
-          <MediaFill media={project.hero} sizes="96vw" priority />
+      <div className={s.caseHero}>
+        <MediaFill media={project.hero} sizes="(max-width: 700px) 100vw, 96vw" priority />
+      </div>
+
+      {meta.length > 0 && (
+        <div className={s.caseMeta}>
+          {meta.map((m) => (
+            <Meta key={m.label} label={m.label} values={m.values} />
+          ))}
         </div>
-
-        {meta.length > 0 && (
-          <div className={s.caseMeta} data-count={meta.length}>
-            {meta.map((m) => (
-              <Meta key={m.label} label={m.label} values={m.values} />
-            ))}
-          </div>
-        )}
-
-        {story.length > 0 && (
-          <div className={s.caseText}>
-            {story.map((b) => (
-              <section key={b.label} className={s.caseBlock}>
-                <h2 className={s.metaLabel}>{b.label}</h2>
-                {b.text.split(/\n\s*\n/).map((p, i) => (
-                  <p key={i}>{p.trim()}</p>
-                ))}
-              </section>
-            ))}
-          </div>
-        )}
-
-        <Blocks blocks={project.blocks} />
-      </article>
-
-      {project.next && (
-        <section className={s.next}>
-          <p className={s.label}>Next project</p>
-          <Link href={`/work/${project.next.slug}`} className={s.nextLink}>
-            {project.next.title} ↗
-          </Link>
-        </section>
       )}
-    </>
+
+      {story.length > 0 && (
+        <div className={s.caseText}>
+          {story.map((b) => (
+            <section key={b.label} className={s.caseBlock}>
+              <h2 className={s.metaLabel}>{b.label}</h2>
+              {b.text.split(/\n\s*\n/).map((p, i) => (
+                <p key={i}>{p.trim()}</p>
+              ))}
+            </section>
+          ))}
+        </div>
+      )}
+
+      <Blocks blocks={project.blocks} />
+      <CaseNav next={project.next} />
+    </article>
   );
 }

@@ -10,16 +10,19 @@ import s from "./starling.module.css";
 export function HomePage({ home, settings }: { home: HomeData; settings: Settings }) {
   return (
     <>
-      <section className={`${s.hero} ${s.pageTop}`}>
+      {/* First screen: exactly one window tall, the four-column row resting on its bottom. */}
+      <section className={s.hero}>
         <h1 className={s.display}>{home.heroTitle}</h1>
-        <div className={s.info}>
+        <div className={s.stats}>
           <div>
             {settings.location && <p className={s.label}>{settings.location}</p>}
             <Clock timeZone={settings.timeZone} className={s.clock} />
           </div>
+          {/* Second column left empty on purpose, as decided with the owner. */}
+          <div aria-hidden="true" />
           <div>
             <p className={s.label}>Motto</p>
-            <ul className={`${s.infoList} ${s.motto}`}>
+            <ul>
               {home.motto.map((line, i) => (
                 <li key={i}>{line}</li>
               ))}
@@ -34,7 +37,7 @@ export function HomePage({ home, settings }: { home: HomeData; settings: Setting
                 </span>
               ))}
             </p>
-            <ul className={`${s.infoList} ${s.services}`}>
+            <ul className={s.services}>
               {home.services.map((service, i) => (
                 <li key={i}>
                   <Link href="/work">{service} ↗</Link>
@@ -43,20 +46,20 @@ export function HomePage({ home, settings }: { home: HomeData; settings: Setting
             </ul>
           </div>
         </div>
-        <hr className={`${s.rule} ${s.heroRule}`} />
+        <hr className={s.rule} />
       </section>
 
       {home.showreel && (
         <section className={s.showreel} aria-label="Showreel">
           <div className={s.showreelMedia}>
-            <MediaFill media={home.showreel} sizes="100vw" />
+            <MediaFill media={home.showreel} sizes="(max-width: 700px) 100vw, 76vw" />
           </div>
         </section>
       )}
 
-      <WorksSection title="Selected Works" works={home.works} />
-      <CallToAction lines={home.ctaLines} button={home.ctaButton} email={settings.email} />
+      <WorksSection title="Selected Works" works={home.works} moreLink />
       <SelectedClients clients={home.clients} />
+      <CallToAction lines={home.ctaLines} button={home.ctaButton} email={settings.email} />
     </>
   );
 }

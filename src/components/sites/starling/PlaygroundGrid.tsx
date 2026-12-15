@@ -24,7 +24,7 @@ export function PlaygroundGrid({ items }: { items: Media[] }) {
         {items.map((media, i) => (
           <li key={i}>
             <button type="button" className={s.zoomButton} onClick={() => setOpen(i)} aria-label={`Enlarge: ${media.alt}`}>
-              <MediaFrame media={media} sizes="(max-width: 767px) 50vw, 32vw" />
+              <MediaFrame media={media} sizes="(max-width: 700px) 50vw, 32vw" />
             </button>
           </li>
         ))}

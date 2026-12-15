@@ -17,7 +17,7 @@ function Chips({ categories, active, onSelect }: { categories: Category[]; activ
     </li>
   );
   return (
-    <ul className={s.filters} aria-label="Filter by category">
+    <ul className={s.filterBar} aria-label="Filter by category">
       {chip("", "All")}
       {categories.map((c) => chip(c.slug, c.title))}
     </ul>
@@ -30,7 +30,7 @@ export function WorkFilterFallback({ categories }: { categories: Category[] }) {
 }
 
 /**
- * Category chips above the Work grid. The choice lives in the URL (/work?category=branding) so it
+ * Category chips in a bar fixed at the bottom of the window. The choice lives in the URL (/work?category=branding) so it
  * can be shared; cards outside the category are hidden with CSS, the page stays static.
  */
 export function WorkFilter({ categories }: { categories: Category[] }) {

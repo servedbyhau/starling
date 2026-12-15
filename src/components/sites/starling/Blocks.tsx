@@ -3,8 +3,8 @@ import type { Block } from "@/lib/content";
 import { MediaFrame, mediaRatio } from "./Media";
 import s from "./starling.module.css";
 
-const HALF = "(max-width: 767px) 100vw, 48vw";
-const FULL = "(max-width: 767px) 100vw, 96vw";
+const HALF = "(max-width: 700px) 100vw, 48vw";
+const FULL = "(max-width: 700px) 100vw, 96vw";
 
 function BlockView({ block }: { block: Block }) {
   switch (block.type) {
@@ -38,7 +38,7 @@ function BlockView({ block }: { block: Block }) {
           style={{ "--cols": columns, "--mcols": columns > 2 ? 2 : 1 } as React.CSSProperties}
         >
           {block.items.map((media, i) => (
-            <MediaFrame key={i} media={media} sizes={`(max-width: 767px) 100vw, ${Math.round(96 / columns)}vw`} />
+            <MediaFrame key={i} media={media} sizes={`(max-width: 700px) 100vw, ${Math.round(96 / columns)}vw`} />
           ))}
         </div>
       );
