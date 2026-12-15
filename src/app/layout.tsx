@@ -1,20 +1,36 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Hanken_Grotesk } from "next/font/google";
+
+import { Header } from "@/components/sites/starling/Header";
+import { Footer } from "@/components/sites/starling/sections";
+import s from "@/components/sites/starling/starling.module.css";
+
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+/*
+ * The design uses PP Mori (text) and PP Neue Montreal Bold (logo), both commercial fonts.
+ * Hanken Grotesk stands in for them; to use the licensed fonts, swap this for next/font/local.
+ */
+const mori = Hanken_Grotesk({
+  subsets: ["latin", "vietnamese"],
+  style: ["normal", "italic"],
+  variable: "--font-mori",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Website Clone",
-  description: "Pixel-perfect website clone",
+  title: {
+    default: "Starling — Illustrator, Motion & Graphic Designer",
+    template: "%s — Starling",
+  },
+  description:
+    "Starling turns concept ideas into visual experiences through illustration, motion, and graphic design. Based in Ho Chi Minh City, Vietnam.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#7894f8",
 };
 
 export default function RootLayout({
@@ -23,11 +39,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={mori.variable}>
+      <body>
+        <div className={s.site} id="top">
+          <Header />
+          <main className={s.main}>{children}</main>
+          <Footer />
+        </div>
+      </body>
     </html>
   );
 }

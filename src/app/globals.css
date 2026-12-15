@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-mori), ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -121,10 +121,20 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
+  /*
+   * Starling: the design is drawn on a 1920px canvas. --u is one design pixel at
+   * the current viewport width, so desktop layout scales with the window.
+   */
   html {
-    @apply font-sans;
+    --u: calc(100vw / 1920);
+    background-color: #000000;
+  }
+  body {
+    margin: 0;
+    background-color: #000000;
+    color: #000000;
+    font-family: var(--font-mori), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
