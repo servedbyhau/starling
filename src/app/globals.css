@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-mori), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  /*
+   * The design is drawn on a 1920px canvas. --u is one design pixel at the
+   * current viewport width, so the desktop layout scales with the window.
+   */
+  html {
+    --u: calc(100vw / 1920);
+    background-color: #000000;
+  }
+
+  body {
+    margin: 0;
+    background-color: #000000;
+    color: #000000;
+    font-family: var(--font-mori), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
