@@ -1,38 +1,42 @@
-import Image from "next/image";
 import Link from "next/link";
 
+import type { HomePage as HomeData, Settings } from "@/lib/content";
+
 import { Clock } from "./Clock";
-import { ASSETS, heroTitle, location, motto, roles, services, timeZone, works } from "./data";
+import { MediaFill } from "./Media";
 import { CallToAction, SelectedClients, WorksSection } from "./sections";
 import s from "./starling.module.css";
 
-export function HomePage() {
+export function HomePage({ home, settings }: { home: HomeData; settings: Settings }) {
   return (
     <>
       <section className={`${s.hero} ${s.pageTop}`}>
-        <h1 className={s.display}>{heroTitle}</h1>
+        <h1 className={s.display}>{home.heroTitle}</h1>
         <div className={s.info}>
           <div>
-            <p className={s.label}>{location}</p>
-            <Clock timeZone={timeZone} className={s.clock} />
+            {settings.location && <p className={s.label}>{settings.location}</p>}
+            <Clock timeZone={settings.timeZone} className={s.clock} />
           </div>
           <div>
             <p className={s.label}>Motto</p>
             <ul className={`${s.infoList} ${s.motto}`}>
-              {motto.map((line) => (
-                <li key={line}>{line}</li>
+              {home.motto.map((line, i) => (
+                <li key={i}>{line}</li>
               ))}
             </ul>
           </div>
           <div>
             <p className={s.label}>
-              {roles[0]}
-              <br />
-              {roles[1]}
+              {home.roles.map((role, i) => (
+                <span key={i}>
+                  {i > 0 && <br />}
+                  {role}
+                </span>
+              ))}
             </p>
             <ul className={`${s.infoList} ${s.services}`}>
-              {services.map((service) => (
-                <li key={service}>
+              {home.services.map((service, i) => (
+                <li key={i}>
                   <Link href="/work">{service} ↗</Link>
                 </li>
               ))}
@@ -42,21 +46,17 @@ export function HomePage() {
         <hr className={`${s.rule} ${s.heroRule}`} />
       </section>
 
-      <section className={s.showreel} aria-label="Showreel">
-        <div className={s.showreelMedia}>
-          <Image
-            src={`${ASSETS}/showreel.webp`}
-            alt="Showreel — a tablet floating above layered interface panels, labelled Automated pipelines and Proprietary AI"
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
-        </div>
-      </section>
+      {home.showreel && (
+        <section className={s.showreel} aria-label="Showreel">
+          <div className={s.showreelMedia}>
+            <MediaFill media={home.showreel} sizes="100vw" />
+          </div>
+        </section>
+      )}
 
-      <WorksSection title="Selected Works" works={works} />
-      <CallToAction />
-      <SelectedClients />
+      <WorksSection title="Selected Works" works={home.works} />
+      <CallToAction lines={home.ctaLines} button={home.ctaButton} email={settings.email} />
+      <SelectedClients clients={home.clients} />
     </>
   );
 }

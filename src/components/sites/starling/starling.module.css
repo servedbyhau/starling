@@ -937,3 +937,132 @@ a.card:hover .cardTitle::after {
     transition: none !important;
   }
 }
+
+/* ---------- Media (images and videos from the admin) ---------- */
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cardMedia video {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+a.card:hover .cardMedia video {
+  transform: scale(1.03);
+}
+
+.mediaFrame {
+  min-width: 0;
+  margin: 0;
+}
+
+.mediaBox {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: max(12px, calc(24 * var(--u)));
+  background: #111111;
+}
+
+.caption {
+  margin: calc(14 * var(--u)) 0 0;
+  color: var(--muted);
+  font-size: max(13px, calc(20 * var(--u)));
+  line-height: 1.3;
+}
+
+/* ---------- Project blocks: fixed spacing, the same on every project ---------- */
+
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: calc(40 * var(--u));
+  margin-top: calc(130 * var(--u));
+}
+
+/* Text sections get the same breathing room as Challenge / Solution. */
+.blocks > .blockText {
+  margin: calc(-40 * var(--u)) 0 calc(83 * var(--u));
+}
+
+.blocks > .blockText:first-child {
+  margin-top: calc(-130 * var(--u));
+}
+
+.blockPair,
+.blockGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  align-items: start;
+  gap: calc(40 * var(--u));
+}
+
+.blockRows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(40 * var(--u));
+}
+
+/* Keeps the last row from stretching its items. */
+.blockRows::after {
+  content: "";
+  flex-grow: 999;
+}
+
+.rowItem {
+  min-width: 0;
+  flex: var(--r) 1 calc(var(--r) * 420 * var(--u));
+}
+
+@media (max-width: 767px) {
+  .blocks {
+    gap: 12px;
+    margin-top: 56px;
+  }
+
+  .blocks > .blockText {
+    margin: -12px 0 36px;
+  }
+
+  .blocks > .blockText:first-child {
+    margin-top: -56px;
+  }
+
+  .blockPair {
+    grid-template-columns: 1fr;
+  }
+
+  .blockGrid {
+    grid-template-columns: repeat(var(--mcols, 1), minmax(0, 1fr));
+  }
+
+  .blockPair,
+  .blockGrid,
+  .blockRows {
+    gap: 12px;
+  }
+
+  .rowItem {
+    flex-basis: calc(var(--r) * 160px);
+  }
+
+  .mediaBox {
+    border-radius: 14px;
+  }
+
+  .caption {
+    margin-top: 8px;
+  }
+}
+
+/* Project facts: four columns when Team is filled in. */
+@media (min-width: 768px) {
+  .caseMeta[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

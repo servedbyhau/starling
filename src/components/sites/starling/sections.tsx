@@ -1,39 +1,29 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { clients, EMAIL, MAILTO, workHref, type Work } from "./data";
+import type { Client, ProjectCard } from "@/lib/content";
+
+import { mailto } from "./mailto";
+import { MediaFill } from "./Media";
 import s from "./starling.module.css";
 
-function WorkCard({ work, priority }: { work: Work; priority?: boolean }) {
-  const href = workHref(work);
-  const body = (
-    <>
+function WorkCard({ work, priority }: { work: ProjectCard; priority?: boolean }) {
+  return (
+    <Link href={`/work/${work.slug}`} className={s.card}>
       <div className={s.cardMedia}>
-        <Image
-          src={work.cover}
-          alt={work.title}
-          fill
-          priority={priority}
-          sizes="(max-width: 767px) 100vw, 47vw"
-          className="object-cover"
-        />
+        <MediaFill media={work.cover} sizes="(max-width: 767px) 100vw, 47vw" priority={priority} />
       </div>
-      <ul className={s.tags} aria-label="Tags">
-        {work.tags.map((tag) => (
-          <li key={tag} className={s.tag}>
-            {tag}
-          </li>
-        ))}
-      </ul>
+      {work.categories.length > 0 && (
+        <ul className={s.tags} aria-label="Categories">
+          {work.categories.map((category) => (
+            <li key={category.slug} className={s.tag}>
+              {category.title}
+            </li>
+          ))}
+        </ul>
+      )}
       <h3 className={s.cardTitle}>{work.title}</h3>
-    </>
-  );
-  return href ? (
-    <Link href={href} className={s.card}>
-      {body}
     </Link>
-  ) : (
-    <article className={s.card}>{body}</article>
   );
 }
 
@@ -45,7 +35,7 @@ export function WorksSection({
   className,
 }: {
   title: string;
-  works: Work[];
+  works: ProjectCard[];
   headingLevel?: "h1" | "h2";
   className?: string;
 }) {
@@ -62,32 +52,50 @@ export function WorksSection({
   );
 }
 
-export function CallToAction() {
+/** Renders *text* as italics: the admin's way to mark the emphasised word. */
+function withItalics(line: string) {
+  return line.split(/(\*[^*]+\*)/).map((part, i) =>
+    part.length > 2 && part.startsWith("*") && part.endsWith("*") ? <em key={i}>{part.slice(1, -1)}</em> : part,
+  );
+}
+
+export function CallToAction({ lines, button, email }: { lines: string[]; button: string; email: string }) {
+  if (!lines.length) return null;
   return (
     <section className={s.cta}>
       <h2 className={s.ctaTitle}>
-        <span>
-          Let’s <em>co-create</em>
-        </span>
-        <span>something</span>
-        <span>great for your</span>
-        <span>brand.</span>
+        {lines.map((line, i) => (
+          <span key={i}>{withItalics(line)}</span>
+        ))}
       </h2>
-      <a href={MAILTO} className={s.ctaButton}>
-        Start a project
+      <a href={mailto(email)} className={s.ctaButton}>
+        {button}
       </a>
     </section>
   );
 }
 
-export function SelectedClients() {
+/** Logo heights in design units, by the size chosen in the admin. */
+const LOGO_HEIGHT = { sm: 44, md: 66, lg: 122 } as const;
+
+export function SelectedClients({ clients }: { clients: Client[] }) {
+  if (!clients.length) return null;
   return (
     <section className={s.clients}>
       <h2 className={s.sectionTitle}>Selected Clients</h2>
       <ul className={s.logos}>
         {clients.map((client) => (
-          <li key={client.name} style={{ "--logo-h": `calc(${client.h} * var(--u))` } as React.CSSProperties}>
-            <Image src={client.src} alt={client.name} width={client.width} height={client.height} />
+          <li
+            key={client.name}
+            style={{ "--logo-h": `calc(${LOGO_HEIGHT[client.size]} * var(--u))` } as React.CSSProperties}
+          >
+            <Image
+              src={client.logo.url}
+              alt={client.name}
+              width={client.logo.width}
+              height={client.logo.height}
+              sizes="400px"
+            />
           </li>
         ))}
       </ul>
@@ -97,18 +105,20 @@ export function SelectedClients() {
 }
 
 /** Periwinkle footer: email call-out and the black bar. */
-export function Footer() {
+export function Footer({ email, siteName }: { email: string; siteName: string }) {
   return (
     <footer className={s.footer}>
       <p className={s.email}>
         Get in touch at
         <br />
-        <a href={MAILTO}>
-          <em>{EMAIL}</em>
+        <a href={mailto(email)}>
+          <em>{email}</em>
         </a>
       </p>
       <div className={s.footerBar}>
-        <span>© {new Date().getFullYear()} Starling</span>
+        <span>
+          © {new Date().getFullYear()} {siteName}
+        </span>
         <a href="#top">Back to top ↑</a>
       </div>
     </footer>

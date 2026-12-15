@@ -1,24 +1,27 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { CaseStudyPage } from "@/components/sites/starling/CaseStudyPage";
-import { caseStudies, getCaseStudy } from "@/components/sites/starling/data";
+import { ProjectPage } from "@/components/sites/starling/ProjectPage";
+import { getProject, getProjectSlugs } from "@/lib/content";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return caseStudies.map(({ slug }) => ({ slug }));
+/** Projects published at build time are prerendered; newer ones render on first visit. */
+export async function generateStaticParams() {
+  return (await getProjectSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const study = getCaseStudy(slug);
-  return study ? { title: `${study.title} — ${study.subtitle}` } : {};
+  const project = await getProject((await params).slug);
+  if (!project) return {};
+  const { image, description } = project.seo;
+  return {
+    title: project.subtitle ? `${project.title} — ${project.subtitle}` : project.title,
+    description,
+    openGraph: { images: image ? [{ url: image.url, width: image.width, height: image.height }] : undefined },
+  };
 }
 
 export default async function Page({ params }: PageProps<"/work/[slug]">) {
-  const { slug } = await params;
-  const study = getCaseStudy(slug);
-  if (!study) notFound();
-  return <CaseStudyPage study={study} />;
+  const project = await getProject((await params).slug);
+  if (!project) notFound();
+  return <ProjectPage project={project} />;
 }

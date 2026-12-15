@@ -4,13 +4,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { contactItem, navItems } from "./data";
+import { mailto } from "./mailto";
 import s from "./starling.module.css";
+
+/** The menu is part of the fixed layout; only the email comes from the admin. */
+const navItems = [
+  { label: "Work", href: "/work" },
+  { label: "About", href: "/about" },
+  { label: "Playground", href: "/playground" },
+  { label: "Blogs", href: "/blogs" },
+];
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 /** Fixed dark pill: logo, page links and the Contact button. On phones the links move into a dropdown. */
-export function Header() {
+export function Header({ siteName, email }: { siteName: string; email: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [openedAt, setOpenedAt] = useState(pathname);
@@ -48,13 +56,13 @@ export function Header() {
   return (
     <header className={s.header}>
       <div className={s.pill} ref={pillRef}>
-        <Link href="/" className={s.logo} aria-label="Starling — home">
-          Starling
+        <Link href="/" className={s.logo} aria-label={`${siteName} — home`}>
+          {siteName}
         </Link>
         <nav className={s.nav} aria-label="Main">
           {links}
-          <a href={contactItem.href} className={s.contactButton}>
-            {contactItem.label}
+          <a href={mailto(email)} className={s.contactButton}>
+            Contact
           </a>
         </nav>
         <button
@@ -71,8 +79,8 @@ export function Header() {
         </button>
         <nav id="site-menu" className={s.menuPanel} aria-label="Main" hidden={!open}>
           {links}
-          <a href={contactItem.href} className={s.contactButton}>
-            {contactItem.label}
+          <a href={mailto(email)} className={s.contactButton}>
+            Contact
           </a>
         </nav>
       </div>

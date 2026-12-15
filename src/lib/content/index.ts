@@ -1,0 +1,190 @@
+/**
+ * The only door between the site and the CMS: pages call these functions and get the site's
+ * own types (./types). To move to another CMS, rewrite this folder and leave the components.
+ */
+import { ABOUT_QUERY, HOME_QUERY, PLAYGROUND_QUERY, PROJECT_QUERY, PROJECTS_QUERY, SETTINGS_QUERY } from "./queries";
+import type { PROJECT_QUERY_RESULT, PROJECTS_QUERY_RESULT } from "./sanity.types";
+import { sanityFetch } from "./sanity";
+import type {
+  AboutPage,
+  Block,
+  Client,
+  HomePage,
+  ImageAsset,
+  Media,
+  PlaygroundPage,
+  Project,
+  ProjectCard,
+  Settings,
+} from "./types";
+
+export type * from "./types";
+
+/* ---------- Mapping Sanity results to site types ---------- */
+
+type RawImage = {
+  url: string | null;
+  width: number | null;
+  height: number | null;
+  lqip: string | null;
+  hotspot: { x?: number; y?: number } | null;
+} | null;
+
+type RawMedia = NonNullable<PROJECTS_QUERY_RESULT[number]["cover"]>;
+type RawProject = NonNullable<PROJECT_QUERY_RESULT>;
+
+function toImage(raw: RawImage | undefined): ImageAsset | undefined {
+  if (!raw?.url || !raw.width || !raw.height) return undefined;
+  const { x, y } = raw.hotspot ?? {};
+  return {
+    url: raw.url,
+    width: raw.width,
+    height: raw.height,
+    lqip: raw.lqip ?? undefined,
+    focus: x !== undefined && y !== undefined ? { x, y } : undefined,
+  };
+}
+
+function toMedia(raw: RawMedia | null | undefined): Media | undefined {
+  if (!raw) return undefined;
+  const image = toImage(raw.image);
+  const video = raw.video?.url ? { url: raw.video.url, mimeType: raw.video.mimeType || undefined } : undefined;
+  if (!image && !video) return undefined;
+  return { image, video, playback: raw.playback ?? "loop", alt: raw.alt ?? "", caption: raw.caption ?? undefined };
+}
+
+const mediaList = (items: (RawMedia | null)[] | null | undefined) =>
+  (items ?? []).map(toMedia).filter((m): m is Media => Boolean(m));
+
+/** Splits a plain-text field into paragraphs at blank lines. */
+const paragraphs = (text: string | null | undefined) =>
+  (text ?? "")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+function toCard(raw: PROJECTS_QUERY_RESULT[number]): ProjectCard | null {
+  const cover = toMedia(raw.cover);
+  if (!cover) return null;
+  return { slug: raw.slug, title: raw.title, categories: raw.categories, cover };
+}
+
+function toBlock(raw: RawProject["blocks"][number]): Block | null {
+  switch (raw._type) {
+    case "mediaFull": {
+      const media = toMedia(raw.media);
+      return media ? { key: raw._key, type: "mediaFull", media } : null;
+    }
+    case "mediaPair": {
+      const left = toMedia(raw.left);
+      const right = toMedia(raw.right);
+      return left && right ? { key: raw._key, type: "mediaPair", left, right } : null;
+    }
+    case "gallery": {
+      const items = mediaList(raw.items);
+      if (!items.length) return null;
+      return { key: raw._key, type: "gallery", layout: raw.layout, columns: raw.columns ?? 2, items };
+    }
+    case "textSection":
+      return { key: raw._key, type: "textSection", heading: raw.heading ?? undefined, paragraphs: paragraphs(raw.body) };
+    default:
+      return null;
+  }
+}
+
+const isPresent = <T>(value: T | null | undefined): value is T => value !== null && value !== undefined;
+
+/* ---------- Public API ---------- */
+
+export async function getProjects(): Promise<ProjectCard[]> {
+  const { data } = await sanityFetch({ query: PROJECTS_QUERY, stega: false });
+  return data.map(toCard).filter(isPresent);
+}
+
+export async function getProject(slug: string): Promise<Project | null> {
+  const [{ data: raw }, all] = await Promise.all([sanityFetch({ query: PROJECT_QUERY, params: { slug }, stega: false }), getProjects()]);
+  if (!raw) return null;
+  const card = toCard(raw);
+  if (!card) return null;
+
+  const index = all.findIndex((p) => p.slug === slug);
+  const next = all.length > 1 && index !== -1 ? all[(index + 1) % all.length] : null;
+
+  return {
+    ...card,
+    subtitle: raw.subtitle ?? undefined,
+    hero: toMedia(raw.hero) ?? card.cover,
+    team: raw.team.map((m) => ({ name: m.name, role: m.role ?? undefined })),
+    client: raw.client ?? undefined,
+    industry: raw.industry,
+    service: raw.service,
+    challenge: raw.challenge ?? undefined,
+    solution: raw.solution ?? undefined,
+    blocks: raw.blocks.map(toBlock).filter(isPresent),
+    seo: { description: raw.seoDescription ?? undefined, image: toImage(raw.seoImage) ?? card.cover.image },
+    next: next ? { slug: next.slug, title: next.title } : null,
+  };
+}
+
+export async function getProjectSlugs(): Promise<string[]> {
+  return (await getProjects()).map((p) => p.slug);
+}
+
+const DEFAULT_SETTINGS: Settings = {
+  siteName: "Starling",
+  email: "",
+  timeZone: "Asia/Ho_Chi_Minh",
+  socials: [],
+  seo: {},
+};
+
+export async function getSettings(): Promise<Settings> {
+  const { data } = await sanityFetch({ query: SETTINGS_QUERY, stega: false });
+  if (!data) return DEFAULT_SETTINGS;
+  return {
+    siteName: data.siteName || DEFAULT_SETTINGS.siteName,
+    email: data.email || DEFAULT_SETTINGS.email,
+    location: data.location ?? undefined,
+    timeZone: data.timeZone || DEFAULT_SETTINGS.timeZone,
+    socials: data.socials,
+    seo: { description: data.seoDescription ?? undefined, image: toImage(data.seoImage) },
+  };
+}
+
+export async function getHomePage(): Promise<HomePage> {
+  const { data } = await sanityFetch({ query: HOME_QUERY, stega: false });
+  const selected = (data?.selectedWorks ?? []).map(toCard).filter(isPresent);
+  return {
+    heroTitle: data?.heroTitle ?? "",
+    motto: data?.motto ?? [],
+    roles: data?.roles ?? [],
+    services: data?.services ?? [],
+    showreel: toMedia(data?.showreel),
+    works: selected.length ? selected : await getProjects(),
+    ctaLines: data?.ctaLines ?? [],
+    ctaButton: data?.ctaButton || "Start a project",
+    clients: (data?.clients ?? [])
+      .map((c): Client | null => {
+        const logo = toImage(c.logo);
+        return logo ? { name: c.name, logo, size: c.logoSize ?? "md" } : null;
+      })
+      .filter(isPresent),
+  };
+}
+
+export async function getAboutPage(): Promise<AboutPage> {
+  const { data } = await sanityFetch({ query: ABOUT_QUERY, stega: false });
+  return {
+    title: data?.title ?? "",
+    name: data?.name || "Starling",
+    roles: data?.roles ?? [],
+    columns: (data?.columns ?? []).map((c) => ({ title: c.title ?? undefined, paragraphs: paragraphs(c.body) })),
+  };
+}
+
+export async function getPlaygroundPage(): Promise<PlaygroundPage> {
+  const { data } = await sanityFetch({ query: PLAYGROUND_QUERY, stega: false });
+  return { title: data?.title ?? "", intro: data?.intro ?? undefined, items: mediaList(data?.items) };
+}
+
+export { SanityLive } from "./sanity";
