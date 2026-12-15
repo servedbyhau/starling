@@ -1,10 +1,13 @@
-import { NextStudio } from "next-sanity/studio";
+import type { Metadata } from "next";
+import { NextStudio, metadata as studioMetadata } from "next-sanity/studio";
 
 import config from "../../../../sanity.config";
 
 export const dynamic = "force-static";
 
-export { metadata, viewport } from "next-sanity/studio";
+export const metadata: Metadata = { ...studioMetadata, title: "Admin — Starling" };
+
+export { viewport } from "next-sanity/studio";
 
 /** The admin: Sanity Studio, where the owner edits all content. */
 export default function AdminPage() {

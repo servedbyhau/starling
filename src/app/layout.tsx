@@ -14,14 +14,8 @@ const mori = Hanken_Grotesk({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Starling — Illustrator, Motion & Graphic Designer",
-    template: "%s — Starling",
-  },
-  description:
-    "Starling turns concept ideas into visual experiences through illustration, motion, and graphic design. Based in Ho Chi Minh City, Vietnam.",
-};
+/** Fallback only: the public pages take their titles and description from the admin settings. */
+export const metadata: Metadata = { title: "Starling" };
 
 export const viewport: Viewport = {
   width: "device-width",
