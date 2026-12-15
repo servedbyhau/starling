@@ -1,10 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk } from "next/font/google";
 
-import { Header } from "@/components/sites/starling/Header";
-import { Footer } from "@/components/sites/starling/sections";
-import s from "@/components/sites/starling/starling.module.css";
-
 import "./globals.css";
 
 /*
@@ -33,20 +29,12 @@ export const viewport: Viewport = {
   themeColor: "#7894f8",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+/** Shared by the public site and the admin (Sanity Studio at /admin). */
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={mori.variable}>
-      <body>
-        <div className={s.site} id="top">
-          <Header />
-          <main className={s.main}>{children}</main>
-          <Footer />
-        </div>
-      </body>
+      {/* Browser extensions (e.g. Grammarly) add attributes to <body> before React loads. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }
