@@ -9,7 +9,11 @@ import s from "./starling.module.css";
 
 function WorkCard({ work, priority }: { work: ProjectCard; priority?: boolean }) {
   return (
-    <Link href={`/work/${work.slug}`} className={s.card}>
+    <Link
+      href={`/work/${work.slug}`}
+      className={s.card}
+      data-categories={work.categories.map((c) => c.slug).join(" ")}
+    >
       <div className={s.cardMedia}>
         <MediaFill media={work.cover} sizes="(max-width: 767px) 100vw, 47vw" priority={priority} />
       </div>
@@ -33,16 +37,20 @@ export function WorksSection({
   works,
   headingLevel = "h2",
   className,
+  filter,
 }: {
   title: string;
   works: ProjectCard[];
   headingLevel?: "h1" | "h2";
   className?: string;
+  /** Optional controls shown between the title and the grid. */
+  filter?: React.ReactNode;
 }) {
   const Heading = headingLevel;
   return (
     <section className={[s.works, className].filter(Boolean).join(" ")}>
       <Heading className={s.sectionTitle}>{title}</Heading>
+      {filter}
       <div className={s.grid}>
         {works.map((work, i) => (
           <WorkCard key={work.slug} work={work} priority={headingLevel === "h1" && i < 2} />
@@ -105,7 +113,15 @@ export function SelectedClients({ clients }: { clients: Client[] }) {
 }
 
 /** Periwinkle footer: email call-out and the black bar. */
-export function Footer({ email, siteName }: { email: string; siteName: string }) {
+export function Footer({
+  email,
+  siteName,
+  socials,
+}: {
+  email: string;
+  siteName: string;
+  socials: { label: string; url: string }[];
+}) {
   return (
     <footer className={s.footer}>
       <p className={s.email}>
@@ -119,6 +135,17 @@ export function Footer({ email, siteName }: { email: string; siteName: string })
         <span>
           © {new Date().getFullYear()} {siteName}
         </span>
+        {socials.length > 0 && (
+          <ul className={s.socials} aria-label="Social media">
+            {socials.map((social) => (
+              <li key={social.url}>
+                <a href={social.url} target="_blank" rel="noopener noreferrer">
+                  {social.label} ↗
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
         <a href="#top">Back to top ↑</a>
       </div>
     </footer>

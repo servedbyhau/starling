@@ -1,6 +1,6 @@
 import type { AboutPage as AboutData, PlaygroundPage as PlaygroundData } from "@/lib/content";
 
-import { Blocks } from "./Blocks";
+import { PlaygroundGrid } from "./PlaygroundGrid";
 import s from "./starling.module.css";
 
 export function AboutPage({ about }: { about: AboutData }) {
@@ -39,9 +39,7 @@ export function PlaygroundPage({ page }: { page: PlaygroundData }) {
     <section className={`${s.beigePage} ${s.pageTop}`}>
       <h1 className={s.display}>{page.title}</h1>
       {page.intro && <p className={`${s.small} ${s.playgroundIntro}`}>{page.intro}</p>}
-      {page.items.length > 0 && (
-        <Blocks blocks={[{ key: "playground", type: "gallery", layout: "grid", columns: 3, items: page.items }]} />
-      )}
+      {page.items.length > 0 && <PlaygroundGrid items={page.items} />}
     </section>
   );
 }

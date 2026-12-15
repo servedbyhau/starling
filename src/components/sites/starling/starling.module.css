@@ -1066,3 +1066,146 @@ a.card:hover .cardMedia video {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ---------- Work: category filter ---------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(11 * var(--u));
+  margin: calc(36 * var(--u)) 0 0;
+  padding: 0 0 0 calc(5 * var(--u));
+  list-style: none;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  height: max(30px, calc(40 * var(--u)));
+  padding: 0 max(14px, calc(20 * var(--u)));
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 999px;
+  background: transparent;
+  color: #d4d4d4;
+  font: inherit;
+  font-size: max(13px, calc(18 * var(--u)));
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.filter:hover {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.filter[aria-pressed="true"] {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+/* ---------- Footer: social links ---------- */
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(32 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 767px) {
+  .filters {
+    gap: 6px;
+    margin-top: 20px;
+    padding: 0;
+  }
+
+  .footerBar:has(.socials) {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    padding: 18px 20px;
+  }
+
+  .footerBar .socials {
+    order: 3;
+    width: 100%;
+    gap: 16px;
+  }
+}
+
+/* ---------- Playground: grid and enlarged view ---------- */
+
+.playgroundGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: calc(40 * var(--u));
+  margin: calc(120 * var(--u)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zoomButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.zoomButton .mediaBox {
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.zoomButton:hover .mediaBox {
+  transform: scale(1.015);
+}
+
+.zoomButton .caption {
+  text-align: left;
+}
+
+.lightbox {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 4vh 4vw;
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+}
+
+.lightbox::backdrop {
+  background: rgb(0 0 0 / 0.88);
+}
+
+.lightbox[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightboxMedia {
+  width: min(100%, calc(92dvh * var(--ratio, 1.5)));
+}
+
+.lightboxMedia .caption {
+  color: #d4d4d4;
+}
+
+@media (max-width: 767px) {
+  .playgroundGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 48px;
+  }
+}

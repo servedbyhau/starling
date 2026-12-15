@@ -2,12 +2,21 @@
  * The only door between the site and the CMS: pages call these functions and get the site's
  * own types (./types). To move to another CMS, rewrite this folder and leave the components.
  */
-import { ABOUT_QUERY, HOME_QUERY, PLAYGROUND_QUERY, PROJECT_QUERY, PROJECTS_QUERY, SETTINGS_QUERY } from "./queries";
+import {
+  ABOUT_QUERY,
+  CATEGORIES_QUERY,
+  HOME_QUERY,
+  PLAYGROUND_QUERY,
+  PROJECT_QUERY,
+  PROJECTS_QUERY,
+  SETTINGS_QUERY,
+} from "./queries";
 import type { PROJECT_QUERY_RESULT, PROJECTS_QUERY_RESULT } from "./sanity.types";
 import { sanityFetch } from "./sanity";
 import type {
   AboutPage,
   Block,
+  Category,
   Client,
   HomePage,
   ImageAsset,
@@ -124,6 +133,11 @@ export async function getProject(slug: string): Promise<Project | null> {
     seo: { description: raw.seoDescription ?? undefined, image: toImage(raw.seoImage) ?? card.cover.image },
     next: next ? { slug: next.slug, title: next.title } : null,
   };
+}
+
+export async function getCategories(): Promise<Category[]> {
+  const { data } = await sanityFetch({ query: CATEGORIES_QUERY, stega: false });
+  return data;
 }
 
 export async function getProjectSlugs(): Promise<string[]> {

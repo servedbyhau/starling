@@ -60,3 +60,6 @@ export const PLAYGROUND_QUERY = defineQuery(`*[_id == "playgroundPage"][0] {
   title, intro,
   "items": coalesce(items[]${media}, [])
 }`);
+
+/** Categories that at least one visible project uses, in the admin's order. */
+export const CATEGORIES_QUERY = defineQuery(`*[_type == "category" && defined(slug.current) && count(*[${visible} && references(^._id)]) > 0] | order(orderRank) { title, "slug": slug.current }`);

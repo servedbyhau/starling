@@ -873,6 +873,14 @@ export type PLAYGROUND_QUERY_RESULT =
     }
   | null;
 
+// Source: src/lib/content/queries.ts
+// Variable: CATEGORIES_QUERY
+// Query: *[_type == "category" && defined(slug.current) && count(*[_type == "project" && defined(slug.current) && hidden != true && references(^._id)]) > 0] | order(orderRank) { title, "slug": slug.current }
+export type CATEGORIES_QUERY_RESULT = Array<{
+  title: string;
+  slug: string;
+}>;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
@@ -882,6 +890,7 @@ declare global {
     '*[_id == "homePage"][0] {\n  heroTitle,\n  "motto": coalesce(motto, []),\n  "roles": coalesce(roles, []),\n  "services": coalesce(services, []),\n  "showreel": showreel{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption },\n  "selectedWorks": coalesce(selectedWorks[defined(@->slug.current) && @->hidden != true]->{ "slug": slug.current, title, "categories": coalesce(categories[]->{ title, "slug": slug.current }, []), "cover": cover{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } }, []),\n  "ctaLines": coalesce(ctaLines, []),\n  ctaButton,\n  "clients": coalesce(clients[defined(@->logo.asset)]->{ name, logoSize, "logo": logo{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot } }, [])\n}': HOME_QUERY_RESULT;
     '*[_id == "aboutPage"][0] {\n  title, name,\n  "roles": coalesce(roles, []),\n  "columns": coalesce(columns[]{ title, body }, [])\n}': ABOUT_QUERY_RESULT;
     '*[_id == "playgroundPage"][0] {\n  title, intro,\n  "items": coalesce(items[]{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption }, [])\n}': PLAYGROUND_QUERY_RESULT;
+    '*[_type == "category" && defined(slug.current) && count(*[_type == "project" && defined(slug.current) && hidden != true && references(^._id)]) > 0] | order(orderRank) { title, "slug": slug.current }': CATEGORIES_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too
