@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { stegaClean } from "next-sanity";
+import { preconnect } from "react-dom";
 
 import { SiteChrome } from "@/components/sites/starling/SiteChrome";
 import { getSettings } from "@/lib/content";
@@ -19,5 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Public pages. Content refreshes live on Publish. */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
+  // Images and videos come from Sanity's CDN: open the connection before the first one is found.
+  preconnect("https://cdn.sanity.io");
   return <SiteChrome>{children}</SiteChrome>;
 }
