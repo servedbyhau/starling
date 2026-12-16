@@ -256,3 +256,4 @@ export async function getPlaygroundPage(): Promise<PlaygroundPage> {
 }
 
 export { SanityLive } from "./sanity";
+export { CONTENT_CACHE_TAG } from "./fetch";

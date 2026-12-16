@@ -2,6 +2,9 @@ import type { ClientReturn, QueryParams } from "next-sanity";
 
 import { sanityFetch } from "./sanity";
 
+/** Cache tag on every content query; see /api/revalidate. */
+export const CONTENT_CACHE_TAG = "content";
+
 /**
  * Runs a GROQ query for the site.
  *
@@ -12,6 +15,9 @@ import { sanityFetch } from "./sanity";
  *
  * `published: true` skips the draft-mode check, for code that runs outside a request
  * (generateStaticParams at build time).
+ *
+ * Every query also carries CONTENT_CACHE_TAG, so the Publish webhook (/api/revalidate) can
+ * clear all cached content at once, even when nobody has the site open.
  */
 export async function fetchContent<const Q extends string>(
   query: Q,
@@ -19,7 +25,7 @@ export async function fetchContent<const Q extends string>(
   { published = false }: { published?: boolean } = {},
 ): Promise<ClientReturn<Q, unknown>> {
   const { data } = published
-    ? await sanityFetch({ query, params, perspective: "published", stega: false })
-    : await sanityFetch({ query, params });
+    ? await sanityFetch({ query, params, perspective: "published", stega: false, tags: [CONTENT_CACHE_TAG] })
+    : await sanityFetch({ query, params, tags: [CONTENT_CACHE_TAG] });
   return data as ClientReturn<Q, unknown>;
 }
