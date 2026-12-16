@@ -33,6 +33,8 @@ jobs:
         env:
           SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
           BACKUP_DIR: backups
+          # File names carry the time in Vietnam, not the runner's UTC.
+          TZ: Asia/Ho_Chi_Minh
 
       - uses: actions/upload-artifact@v7
         with:
