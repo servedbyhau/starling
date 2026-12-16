@@ -1,0 +1,44 @@
+# Weekly backup of the site's content (documents, drafts, images and videos) from Sanity.
+# Each run keeps its archive for 90 days under Actions → "Backup content" → the run → Artifacts.
+# Needs the repository secret SANITY_API_READ_TOKEN (a Sanity token with Viewer rights).
+# Restore by hand: npx sanity dataset import <file>.tar.gz production --replace (needs a write token).
+name: Backup content
+
+on:
+  schedule:
+    # Sundays 02:00 UTC = 09:00 in Vietnam. GitHub may start scheduled runs a little late.
+    - cron: "0 2 * * 0"
+  # A "Run workflow" button on GitHub, for a backup right now.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Export dataset
+        run: npm run backup
+        env:
+          SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
+          BACKUP_DIR: backups
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: starling-content-${{ github.run_number }}
+          path: backups/*.tar.gz
+          if-no-files-found: error
+          retention-days: 90
+          # The archive is already gzipped.
+          compression-level: 0

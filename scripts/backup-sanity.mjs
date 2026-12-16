@@ -4,6 +4,8 @@
  *
  *   npm run backup
  *
+ * GitHub also runs it every Sunday (.github/workflows/backup.yml) and keeps each archive 90 days.
+ *
  * Files go to ./backups (git-ignored), or to BACKUP_DIR if set, e.g. a Google Drive folder:
  *   BACKUP_DIR="G:/My Drive/Starling backups" npm run backup
  * Only the newest BACKUP_KEEP files (default 10) are kept; older backups made by this script
@@ -27,7 +29,7 @@ const prefix = `starling-${dataset}-`;
 
 const token = process.env.SANITY_AUTH_TOKEN || process.env.SANITY_API_READ_TOKEN;
 if (!token) {
-  console.error("No token: add SANITY_API_READ_TOKEN to .env.local (see .env.example).");
+  console.error("No token: set SANITY_API_READ_TOKEN in .env.local, or as a repository secret for the weekly GitHub backup.");
   process.exit(1);
 }
 
