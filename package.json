@@ -13,6 +13,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm run build",
+    "backup": "node scripts/backup-sanity.mjs",
     "typegen": "sanity schema extract --force --enforce-required-fields --path=./schema.json && sanity typegen generate"
   },
   "dependencies": {
