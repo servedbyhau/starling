@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import { draftMode } from "next/headers";
 
 import { getSettings, SanityLive } from "@/lib/content";
@@ -18,7 +19,8 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
         <Footer siteName={settings.siteName} email={settings.email} socials={settings.socials} />
       </div>
       <SanityLive />
-      {preview && <PreviewTools />}
+      {/* Visitor counts (Vercel Web Analytics, no cookies). Off while editing in the admin preview. */}
+      {preview ? <PreviewTools /> : <Analytics />}
     </>
   );
 }
