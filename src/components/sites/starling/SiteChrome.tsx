@@ -14,7 +14,7 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
   return (
     <>
       <div className={s.site} id="top">
-        <Header siteName={settings.siteName} email={settings.email} />
+        <Header siteName={settings.siteName} email={settings.email} menu={settings.menu} />
         <main className={s.main}>{children}</main>
         <Footer siteName={settings.siteName} email={settings.email} socials={settings.socials} />
       </div>

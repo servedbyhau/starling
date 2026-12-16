@@ -7,18 +7,20 @@ import { useEffect, useRef, useState } from "react";
 import { mailto } from "./mailto";
 import s from "./starling.module.css";
 
-/** The menu is part of the fixed layout; only the email comes from the admin. */
-const navItems = [
+type Menu = { playground: boolean; blogs: boolean };
+
+/** Work and About are always there; the admin can switch Playground and Blogs off. */
+const navItemsFor = (menu: Menu) => [
   { label: "Work", href: "/work" },
   { label: "About", href: "/about" },
-  { label: "Playground", href: "/playground" },
-  { label: "Blogs", href: "/blogs" },
+  ...(menu.playground ? [{ label: "Playground", href: "/playground" }] : []),
+  ...(menu.blogs ? [{ label: "Blogs", href: "/blogs" }] : []),
 ];
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 /** Fixed dark pill: logo, page links and the Contact button. On phones the links move into a dropdown. */
-export function Header({ siteName, email }: { siteName: string; email: string }) {
+export function Header({ siteName, email, menu }: { siteName: string; email: string; menu: Menu }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [openedAt, setOpenedAt] = useState(pathname);
@@ -41,7 +43,7 @@ export function Header({ siteName, email }: { siteName: string; email: string })
     };
   }, [open]);
 
-  const links = navItems.map((item) => (
+  const links = navItemsFor(menu).map((item) => (
     <Link
       key={item.href}
       href={item.href}

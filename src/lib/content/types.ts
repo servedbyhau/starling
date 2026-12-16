@@ -60,6 +60,8 @@ export type Settings = {
   location?: string;
   timeZone: string;
   socials: { label: string; url: string }[];
+  /** Optional menu entries the admin can switch off; their pages then answer 404. */
+  menu: { playground: boolean; blogs: boolean };
   seo: { description?: string; image?: ImageAsset };
 };
 
@@ -90,5 +92,7 @@ export type ShareImage = { url: string; width: number; height: number };
 export type SitemapData = {
   /** ISO time each page last changed; missing when the page was never saved in the admin. */
   pages: { home?: string; about?: string; playground?: string };
+  /** Playground is switched off in the admin: leave it out. */
+  showPlayground: boolean;
   projects: { slug: string; updatedAt: string }[];
 };

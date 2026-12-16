@@ -8,7 +8,7 @@ import { absoluteUrl } from "@/lib/site-url";
  * Blogs is left out while it only says "Coming soon".
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { pages, projects } = await getSitemapData();
+  const { pages, projects, showPlayground } = await getSitemapData();
   const newestProject = projects
     .map((p) => p.updatedAt)
     .sort()
@@ -24,6 +24,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/work", newestProject),
     ...projects.map((p) => entry(`/work/${p.slug}`, p.updatedAt)),
     entry("/about", pages.about),
-    entry("/playground", pages.playground),
+    ...(showPlayground ? [entry("/playground", pages.playground)] : []),
   ];
 }

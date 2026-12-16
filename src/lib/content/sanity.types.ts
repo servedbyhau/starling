@@ -38,6 +38,8 @@ export type Settings = {
     _type: "social";
     _key: string;
   }>;
+  hidePlayground?: boolean;
+  hideBlogs?: boolean;
   seoDescription?: string;
   seoImage?: {
     asset?: SanityImageAssetReference;
@@ -73,9 +75,12 @@ export type PlaygroundPage = {
   title: string;
   intro?: string;
   items?: Array<
-    {
-      _key: string;
-    } & Media
+    | ({
+        _key: string;
+      } & ImageItem)
+    | ({
+        _key: string;
+      } & VideoItem)
   >;
 };
 
@@ -266,9 +271,12 @@ export type Gallery = {
   layout: "grid" | "rows";
   columns?: 1 | 2 | 3 | 4;
   items: Array<
-    {
-      _key: string;
-    } & Media
+    | ({
+        _key: string;
+      } & ImageItem)
+    | ({
+        _key: string;
+      } & VideoItem)
   >;
 };
 
@@ -281,6 +289,32 @@ export type MediaPair = {
 export type MediaFull = {
   _type: "mediaFull";
   media: Media;
+};
+
+export type VideoItem = {
+  _type: "videoItem";
+  asset?: SanityFileAssetReference;
+  media?: unknown;
+  poster?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  playback?: "loop" | "player";
+  alt: string;
+  caption?: string;
+};
+
+export type ImageItem = {
+  _type: "imageItem";
+  asset?: SanityImageAssetReference;
+  media?: unknown;
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt: string;
+  caption?: string;
 };
 
 export type SanityReleaseMetadata = {
@@ -439,6 +473,8 @@ export type AllSanitySchemaTypes =
   | Gallery
   | MediaPair
   | MediaFull
+  | VideoItem
+  | ImageItem
   | SanityReleaseMetadata
   | SystemRelease
   | SanityImagePaletteSwatch
@@ -482,7 +518,7 @@ export type PROJECTS_QUERY_RESULT = Array<{
 
 // Source: src/lib/content/queries.ts
 // Variable: PROJECT_QUERY
-// Query: *[_type == "project" && defined(slug.current) && hidden != true && slug.current == $slug][0] {  "slug": slug.current, title, "categories": coalesce(categories[]->{ title, "slug": slug.current }, []), "cover": cover{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption },  subtitle,  "hero": coalesce(hero, cover){ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption },  "team": coalesce(team[]{ name, role }, []),  client,  "industry": coalesce(industry, []),  "service": coalesce(service, []),  challenge,  solution,  "blocks": coalesce(content[]{    _key,    _type,    _type == "mediaFull" => { "media": media{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },    _type == "mediaPair" => { "left": left{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption }, "right": right{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },    _type == "gallery" => { layout, columns, "items": items[]{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },    _type == "textSection" => { heading, body }  }, []),  seoDescription,  "seoImage": seoImage{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }}
+// Query: *[_type == "project" && defined(slug.current) && hidden != true && slug.current == $slug][0] {  "slug": slug.current, title, "categories": coalesce(categories[]->{ title, "slug": slug.current }, []), "cover": cover{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption },  subtitle,  "hero": coalesce(hero, cover){ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption },  "team": coalesce(team[]{ name, role }, []),  client,  "industry": coalesce(industry, []),  "service": coalesce(service, []),  challenge,  solution,  "blocks": coalesce(content[]{    _key,    _type,    _type == "mediaFull" => { "media": media{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },    _type == "mediaPair" => { "left": left{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption }, "right": right{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },    _type == "gallery" => { layout, columns, "items": items[]{  _type == "imageItem" => { "image": { "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": null, "playback": null, alt, caption },  _type == "videoItem" => { "image": poster{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": asset->{ url, mimeType }, playback, alt, caption }} },    _type == "textSection" => { heading, body }  }, []),  seoDescription,  "seoImage": seoImage{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }}
 export type PROJECT_QUERY_RESULT = {
   slug: string;
   title: string;
@@ -544,22 +580,37 @@ export type PROJECT_QUERY_RESULT = {
             _type: "gallery";
             layout: "grid" | "rows";
             columns: 1 | 2 | 3 | 4 | null;
-            items: Array<{
-              image: {
-                url: string | null;
-                width: number | null;
-                height: number | null;
-                lqip: string | null;
-                hotspot: SanityImageHotspot | null;
-              } | null;
-              video: {
-                url: string;
-                mimeType: string;
-              } | null;
-              playback: "loop" | "player" | null;
-              alt: string;
-              caption: string | null;
-            }>;
+            items: Array<
+              | {
+                  image: {
+                    url: string | null;
+                    width: number | null;
+                    height: number | null;
+                    lqip: string | null;
+                    hotspot: SanityImageHotspot | null;
+                  };
+                  video: null;
+                  playback: null;
+                  alt: string;
+                  caption: string | null;
+                }
+              | {
+                  image: {
+                    url: string | null;
+                    width: number | null;
+                    height: number | null;
+                    lqip: string | null;
+                    hotspot: SanityImageHotspot | null;
+                  } | null;
+                  video: {
+                    url: string;
+                    mimeType: string;
+                  } | null;
+                  playback: "loop" | "player" | null;
+                  alt: string;
+                  caption: string | null;
+                }
+            >;
           }
         | {
             _key: string;
@@ -636,7 +687,7 @@ export type PROJECT_QUERY_RESULT = {
 
 // Source: src/lib/content/queries.ts
 // Variable: SETTINGS_QUERY
-// Query: *[_id == "settings"][0] {  siteName, email, location, timeZone,  "socials": coalesce(socials[]{ label, url }, []),  seoDescription,  "seoImage": seoImage{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }}
+// Query: *[_id == "settings"][0] {  siteName, email, location, timeZone,  "socials": coalesce(socials[]{ label, url }, []),  "menu": { "playground": hidePlayground != true, "blogs": hideBlogs != true },  seoDescription,  "seoImage": seoImage{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }}
 export type SETTINGS_QUERY_RESULT =
   | {
       siteName: null;
@@ -644,6 +695,10 @@ export type SETTINGS_QUERY_RESULT =
       location: null;
       timeZone: null;
       socials: Array<never>;
+      menu: {
+        playground: true;
+        blogs: true;
+      };
       seoDescription: null;
       seoImage: null;
     }
@@ -653,6 +708,10 @@ export type SETTINGS_QUERY_RESULT =
       location: null;
       timeZone: null;
       socials: Array<never>;
+      menu: {
+        playground: true;
+        blogs: true;
+      };
       seoDescription: string | null;
       seoImage: {
         url: string | null;
@@ -673,6 +732,10 @@ export type SETTINGS_QUERY_RESULT =
             url: string;
           }>
         | Array<never>;
+      menu: {
+        playground: boolean | true;
+        blogs: boolean | true;
+      };
       seoDescription: string | null;
       seoImage: {
         url: string | null;
@@ -832,7 +895,7 @@ export type ABOUT_QUERY_RESULT =
 
 // Source: src/lib/content/queries.ts
 // Variable: PLAYGROUND_QUERY
-// Query: *[_id == "playgroundPage"][0] {  title, intro,  "items": coalesce(items[]{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption }, [])}
+// Query: *[_id == "playgroundPage"][0] {  title, intro,  "items": coalesce(items[]{  _type == "imageItem" => { "image": { "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": null, "playback": null, alt, caption },  _type == "videoItem" => { "image": poster{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": asset->{ url, mimeType }, playback, alt, caption }}, [])}
 export type PLAYGROUND_QUERY_RESULT =
   | {
       title: null;
@@ -853,23 +916,38 @@ export type PLAYGROUND_QUERY_RESULT =
       title: string;
       intro: string | null;
       items:
-        | Array<{
-            image: {
-              url: string | null;
-              width: number | null;
-              height: number | null;
-              lqip: string | null;
-              hotspot: SanityImageHotspot | null;
-            } | null;
-            video: {
-              url: string;
-              mimeType: string;
-            } | null;
-            playback: "loop" | "player" | null;
-            alt: string;
-            caption: string | null;
-          }>
-        | Array<never>;
+        | Array<never>
+        | Array<
+            | {
+                image: {
+                  url: string | null;
+                  width: number | null;
+                  height: number | null;
+                  lqip: string | null;
+                  hotspot: SanityImageHotspot | null;
+                };
+                video: null;
+                playback: null;
+                alt: string;
+                caption: string | null;
+              }
+            | {
+                image: {
+                  url: string | null;
+                  width: number | null;
+                  height: number | null;
+                  lqip: string | null;
+                  hotspot: SanityImageHotspot | null;
+                } | null;
+                video: {
+                  url: string;
+                  mimeType: string;
+                } | null;
+                playback: "loop" | "player" | null;
+                alt: string;
+                caption: string | null;
+              }
+          >;
     }
   | null;
 
@@ -883,7 +961,7 @@ export type CATEGORIES_QUERY_RESULT = Array<{
 
 // Source: src/lib/content/queries.ts
 // Variable: SITEMAP_QUERY
-// Query: {  "projects": *[_type == "project" && defined(slug.current) && hidden != true] | order(orderRank) { "slug": slug.current, _updatedAt, "cover": cover{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },  "pages": *[_id in ["homePage", "aboutPage", "playgroundPage"]] { _id, _updatedAt }}
+// Query: {  "projects": *[_type == "project" && defined(slug.current) && hidden != true] | order(orderRank) { "slug": slug.current, _updatedAt, "cover": cover{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },  "pages": *[_id in ["homePage", "aboutPage", "playgroundPage"]] { _id, _updatedAt },  "showPlayground": *[_id == "settings"][0].hidePlayground != true}
 export type SITEMAP_QUERY_RESULT = {
   projects: Array<{
     slug: string;
@@ -909,19 +987,20 @@ export type SITEMAP_QUERY_RESULT = {
     _id: string;
     _updatedAt: string;
   }>;
+  showPlayground: boolean | true;
 };
 
 // Query TypeMap
 declare global {
   interface SanityQueries {
     '*[_type == "project" && defined(slug.current) && hidden != true] | order(orderRank) { "slug": slug.current, title, "categories": coalesce(categories[]->{ title, "slug": slug.current }, []), "cover": cover{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } }': PROJECTS_QUERY_RESULT;
-    '*[_type == "project" && defined(slug.current) && hidden != true && slug.current == $slug][0] {\n  "slug": slug.current, title, "categories": coalesce(categories[]->{ title, "slug": slug.current }, []), "cover": cover{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption },\n  subtitle,\n  "hero": coalesce(hero, cover){ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption },\n  "team": coalesce(team[]{ name, role }, []),\n  client,\n  "industry": coalesce(industry, []),\n  "service": coalesce(service, []),\n  challenge,\n  solution,\n  "blocks": coalesce(content[]{\n    _key,\n    _type,\n    _type == "mediaFull" => { "media": media{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },\n    _type == "mediaPair" => { "left": left{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption }, "right": right{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },\n    _type == "gallery" => { layout, columns, "items": items[]{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },\n    _type == "textSection" => { heading, body }\n  }, []),\n  seoDescription,\n  "seoImage": seoImage{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }\n}': PROJECT_QUERY_RESULT;
-    '*[_id == "settings"][0] {\n  siteName, email, location, timeZone,\n  "socials": coalesce(socials[]{ label, url }, []),\n  seoDescription,\n  "seoImage": seoImage{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }\n}': SETTINGS_QUERY_RESULT;
+    '*[_type == "project" && defined(slug.current) && hidden != true && slug.current == $slug][0] {\n  "slug": slug.current, title, "categories": coalesce(categories[]->{ title, "slug": slug.current }, []), "cover": cover{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption },\n  subtitle,\n  "hero": coalesce(hero, cover){ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption },\n  "team": coalesce(team[]{ name, role }, []),\n  client,\n  "industry": coalesce(industry, []),\n  "service": coalesce(service, []),\n  challenge,\n  solution,\n  "blocks": coalesce(content[]{\n    _key,\n    _type,\n    _type == "mediaFull" => { "media": media{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },\n    _type == "mediaPair" => { "left": left{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption }, "right": right{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },\n    _type == "gallery" => { layout, columns, "items": items[]{\n  _type == "imageItem" => { "image": { "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": null, "playback": null, alt, caption },\n  _type == "videoItem" => { "image": poster{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": asset->{ url, mimeType }, playback, alt, caption }\n} },\n    _type == "textSection" => { heading, body }\n  }, []),\n  seoDescription,\n  "seoImage": seoImage{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }\n}': PROJECT_QUERY_RESULT;
+    '*[_id == "settings"][0] {\n  siteName, email, location, timeZone,\n  "socials": coalesce(socials[]{ label, url }, []),\n  "menu": { "playground": hidePlayground != true, "blogs": hideBlogs != true },\n  seoDescription,\n  "seoImage": seoImage{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }\n}': SETTINGS_QUERY_RESULT;
     '*[_id == "homePage"][0] {\n  heroTitle,\n  "motto": coalesce(motto, []),\n  "roles": coalesce(roles, []),\n  "services": coalesce(services, []),\n  "showreel": showreel{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption },\n  "selectedWorks": coalesce(selectedWorks[defined(@->slug.current) && @->hidden != true]->{ "slug": slug.current, title, "categories": coalesce(categories[]->{ title, "slug": slug.current }, []), "cover": cover{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } }, []),\n  "ctaLines": coalesce(ctaLines, []),\n  ctaButton,\n  "clients": coalesce(clients[defined(@->logo.asset)]->{ name, logoSize, "logo": logo{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot } }, [])\n}': HOME_QUERY_RESULT;
     '*[_id == "aboutPage"][0] {\n  title, name,\n  "roles": coalesce(roles, []),\n  "columns": coalesce(columns[]{ title, body }, [])\n}': ABOUT_QUERY_RESULT;
-    '*[_id == "playgroundPage"][0] {\n  title, intro,\n  "items": coalesce(items[]{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption }, [])\n}': PLAYGROUND_QUERY_RESULT;
+    '*[_id == "playgroundPage"][0] {\n  title, intro,\n  "items": coalesce(items[]{\n  _type == "imageItem" => { "image": { "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": null, "playback": null, alt, caption },\n  _type == "videoItem" => { "image": poster{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": asset->{ url, mimeType }, playback, alt, caption }\n}, [])\n}': PLAYGROUND_QUERY_RESULT;
     '*[_type == "category" && defined(slug.current) && count(*[_type == "project" && defined(slug.current) && hidden != true && references(^._id)]) > 0] | order(orderRank) { title, "slug": slug.current }': CATEGORIES_QUERY_RESULT;
-    '{\n  "projects": *[_type == "project" && defined(slug.current) && hidden != true] | order(orderRank) { "slug": slug.current, _updatedAt, "cover": cover{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },\n  "pages": *[_id in ["homePage", "aboutPage", "playgroundPage"]] { _id, _updatedAt }\n}': SITEMAP_QUERY_RESULT;
+    '{\n  "projects": *[_type == "project" && defined(slug.current) && hidden != true] | order(orderRank) { "slug": slug.current, _updatedAt, "cover": cover{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },\n  "pages": *[_id in ["homePage", "aboutPage", "playgroundPage"]] { _id, _updatedAt },\n  "showPlayground": *[_id == "settings"][0].hidePlayground != true\n}': SITEMAP_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

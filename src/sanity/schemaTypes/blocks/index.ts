@@ -2,7 +2,9 @@ import { ImagesIcon } from "@sanity/icons/Images";
 import { SplitHorizontalIcon } from "@sanity/icons/SplitHorizontal";
 import { SquareIcon } from "@sanity/icons/Square";
 import { TextIcon } from "@sanity/icons/Text";
-import { defineArrayMember, defineField, defineType } from "sanity";
+import { defineField, defineType } from "sanity";
+
+import { mediaItemMembers } from "../objects/items";
 
 /*
  * The four blocks a project page is built from. Measured on gydient.com's 14 projects, these
@@ -76,17 +78,19 @@ export const gallery = defineType({
       name: "items",
       title: "Ảnh / video",
       type: "array",
-      of: [defineArrayMember({ type: "media" })],
+      description: "Kéo nhiều ảnh hoặc video từ máy thả vào đây để thêm một lần. Kéo các ô để đổi thứ tự.",
+      of: mediaItemMembers,
       options: { layout: "grid" },
       validation: (rule) => rule.required().min(2),
     }),
   ],
   preview: {
-    select: { image: "items.0.image", layout: "layout", columns: "columns", items: "items" },
-    prepare: ({ image, layout, columns, items }) => ({
+    select: { image: "items.0", poster: "items.0.poster", layout: "layout", columns: "columns", items: "items" },
+    prepare: ({ image, poster, layout, columns, items }) => ({
       title: `Bộ sưu tập · ${Array.isArray(items) ? items.length : 0} mục`,
       subtitle: layout === "rows" ? "Hàng canh đều" : `Lưới ${columns ?? 2} cột`,
-      media: image ?? ImagesIcon,
+      // A video item shows its poster; an image item is the picture itself.
+      media: poster ?? (image?.asset ? image : ImagesIcon),
     }),
   },
 });

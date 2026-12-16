@@ -1,6 +1,8 @@
 import { ProjectsIcon } from "@sanity/icons/Projects";
 import { orderRankField, orderRankOrdering } from "@sanity/orderable-document-list";
-import { defineArrayMember, defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType, getPublishedId, type SlugValue } from "sanity";
+
+import { apiVersion } from "../../env";
 
 export const project = defineType({
   name: "project",
@@ -16,7 +18,13 @@ export const project = defineType({
   orderings: [orderRankOrdering],
   fields: [
     orderRankField({ type: "project" }),
-    defineField({ name: "title", title: "Tên dự án", type: "string", group: "main", validation: (rule) => rule.required() }),
+    defineField({
+      name: "title",
+      title: "Tên dự án",
+      type: "string",
+      group: "main",
+      validation: (rule) => rule.required(),
+    }),
     defineField({
       name: "slug",
       title: "Đường dẫn",
@@ -24,7 +32,22 @@ export const project = defineType({
       group: "main",
       description: "Phần cuối địa chỉ trang, ví dụ gitlab-duo → /work/gitlab-duo. Bấm Tạo để tạo từ tên.",
       options: { source: "title", maxLength: 80 },
-      validation: (rule) => rule.required(),
+      validation: (rule) => [
+        rule.required(),
+        // Links to the old address (shared, on Google) stop working, so say so before Publish.
+        rule
+          .custom<SlugValue>(async (value, context) => {
+            const docId = context.document?._id;
+            const id = docId && getPublishedId(docId);
+            if (!id || !value?.current) return true;
+            const published = await context
+              .getClient({ apiVersion })
+              .fetch<string | null>("*[_id == $id][0].slug.current", { id }, { perspective: "published" });
+            if (!published || published === value.current) return true;
+            return `Dự án đang ở /work/${published}. Đổi đường dẫn thì các link cũ đã gửi đi hoặc trên Google sẽ không vào được nữa.`;
+          })
+          .warning(),
+      ],
     }),
     defineField({
       name: "subtitle",
@@ -106,7 +129,8 @@ export const project = defineType({
       title: "Các khối nội dung",
       type: "array",
       group: "content",
-      description: "Thêm khối bằng nút “Thêm phần tử…”, kéo biểu tượng ⋮⋮ để đổi thứ tự. Mở tab “Xem trực quan” để thấy trang thay đổi ngay khi sửa.",
+      description:
+        "Thêm khối bằng nút “Thêm phần tử…”, kéo biểu tượng ⋮⋮ để đổi thứ tự. Mở tab “Xem trực quan” để thấy trang thay đổi ngay khi sửa.",
       of: [
         defineArrayMember({ type: "mediaFull" }),
         defineArrayMember({ type: "mediaPair" }),

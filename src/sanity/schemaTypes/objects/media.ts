@@ -1,6 +1,6 @@
 import { ImageIcon } from "@sanity/icons/Image";
 import { PlayIcon } from "@sanity/icons/Play";
-import { defineField, defineType, type FileValue, type ImageValue } from "sanity";
+import { defineField, defineType, type FileValue, type ImageValue, type ValidationContext } from "sanity";
 
 import { apiVersion } from "../../env";
 
@@ -8,7 +8,35 @@ const MB = 1024 * 1024;
 /** Above these sizes the admin warns: big files eat the monthly bandwidth of the Free plan. */
 const LIMITS = { loop: 5 * MB, player: 60 * MB } as const;
 
-type Playback = keyof typeof LIMITS;
+export type Playback = keyof typeof LIMITS;
+
+/** Video choices shared by every place a video can go. */
+export const PLAYBACK_OPTIONS = [
+  { title: "Tự chạy, lặp lại, không tiếng (clip ngắn)", value: "loop" },
+  { title: "Có nút play và tiếng (video dài, showreel)", value: "player" },
+];
+
+export const VIDEO_ACCEPT = "video/mp4,video/webm";
+export const VIDEO_HELP =
+  "MP4 (H.264) hoặc WebM. Clip lặp: 720p, không tiếng, dưới 5 MB. Video dài: 1080p, dưới 60 MB.";
+
+/**
+ * Warns (never blocks) when an uploaded video is heavier than its kind should be.
+ * `playback` is read where the video is: the media object, or the video item itself.
+ */
+export async function videoSizeWarning(
+  assetRef: string | undefined,
+  playback: Playback | undefined,
+  context: ValidationContext,
+) {
+  if (!assetRef) return true;
+  const size = await context
+    .getClient({ apiVersion })
+    .fetch<number | null>("*[_id == $ref][0].size", { ref: assetRef });
+  const limit = LIMITS[playback ?? "loop"];
+  if (!size || size <= limit) return true;
+  return `File nặng ${(size / MB).toFixed(1)} MB, nên dưới ${limit / MB} MB để site tải nhanh và không tốn băng thông.`;
+}
 export type MediaValue = {
   image?: ImageValue;
   video?: FileValue;
@@ -35,22 +63,13 @@ export const media = defineType({
       name: "video",
       title: "Video (tuỳ chọn)",
       type: "file",
-      options: { accept: "video/mp4,video/webm" },
-      description:
-        "MP4 (H.264) hoặc WebM. Clip lặp: 720p, không tiếng, dưới 5 MB. Video dài: 1080p, dưới 60 MB.",
+      options: { accept: VIDEO_ACCEPT },
+      description: VIDEO_HELP,
       validation: (rule) =>
         rule
-          .custom<FileValue>(async (value, context) => {
-            const ref = value?.asset?._ref;
-            if (!ref) return true;
-            const size = await context
-              .getClient({ apiVersion })
-              .fetch<number | null>("*[_id == $ref][0].size", { ref });
-            const playback = (context.parent as MediaValue | undefined)?.playback ?? "loop";
-            const limit = LIMITS[playback];
-            if (!size || size <= limit) return true;
-            return `File nặng ${(size / MB).toFixed(1)} MB, nên dưới ${limit / MB} MB để site tải nhanh và không tốn băng thông.`;
-          })
+          .custom<FileValue>((value, context) =>
+            videoSizeWarning(value?.asset?._ref, (context.parent as MediaValue | undefined)?.playback, context),
+          )
           .warning(),
     }),
     defineField({
@@ -58,10 +77,7 @@ export const media = defineType({
       title: "Cách phát video",
       type: "string",
       options: {
-        list: [
-          { title: "Tự chạy, lặp lại, không tiếng (clip ngắn)", value: "loop" },
-          { title: "Có nút play và tiếng (video dài, showreel)", value: "player" },
-        ],
+        list: PLAYBACK_OPTIONS,
         layout: "radio",
       },
       initialValue: "loop",

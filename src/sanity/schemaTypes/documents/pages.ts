@@ -4,6 +4,8 @@ import { SparklesIcon } from "@sanity/icons/Sparkles";
 import { UserIcon } from "@sanity/icons/User";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { mediaItemMembers } from "../objects/items";
+
 /* Pages with a fixed layout: only their content is edited. Each exists once (a "singleton"). */
 
 const lines = (name: string, title: string, description?: string) =>
@@ -42,7 +44,7 @@ export const homePage = defineType({
       title: "Showreel",
       type: "media",
       group: "works",
-      description: "Ảnh hoặc video lớn dưới phần đầu trang. Video dài nên chọn \"Có nút play\".",
+      description: 'Ảnh hoặc video lớn dưới phần đầu trang. Video dài nên chọn "Có nút play".',
     }),
     defineField({
       name: "selectedWorks",
@@ -129,8 +131,8 @@ export const playgroundPage = defineType({
       name: "items",
       title: "Tác phẩm",
       type: "array",
-      description: "Ảnh hoặc clip, kéo để sắp thứ tự.",
-      of: [defineArrayMember({ type: "media" })],
+      description: "Kéo nhiều ảnh hoặc clip từ máy thả vào đây để thêm một lần. Kéo các ô để đổi thứ tự.",
+      of: mediaItemMembers,
       options: { layout: "grid" },
     }),
   ],
@@ -142,8 +144,22 @@ export const settings = defineType({
   title: "Cài đặt chung",
   type: "document",
   icon: CogIcon,
+  fieldsets: [
+    {
+      name: "menu",
+      title: "Menu trên site",
+      description:
+        "Work và About luôn hiện. Ẩn một trang thì nó biến khỏi menu, khỏi site và khỏi Google.",
+    },
+  ],
   fields: [
-    defineField({ name: "siteName", title: "Tên site", type: "string", initialValue: "Starling", validation: (rule) => rule.required() }),
+    defineField({
+      name: "siteName",
+      title: "Tên site",
+      type: "string",
+      initialValue: "Starling",
+      validation: (rule) => rule.required(),
+    }),
     defineField({
       name: "email",
       title: "Email liên hệ",
@@ -151,7 +167,12 @@ export const settings = defineType({
       description: "Dùng cho nút Contact, Start a project và footer.",
       validation: (rule) => rule.required().email(),
     }),
-    defineField({ name: "location", title: "Địa điểm", type: "string", description: "Ví dụ: Ho Chi Minh City, Vietnam" }),
+    defineField({
+      name: "location",
+      title: "Địa điểm",
+      type: "string",
+      description: "Ví dụ: Ho Chi Minh City, Vietnam",
+    }),
     defineField({
       name: "timeZone",
       title: "Múi giờ cho đồng hồ",
@@ -179,7 +200,13 @@ export const settings = defineType({
           name: "social",
           title: "Liên kết",
           fields: [
-            defineField({ name: "label", title: "Tên", type: "string", description: "Ví dụ: Instagram", validation: (rule) => rule.required() }),
+            defineField({
+              name: "label",
+              title: "Tên",
+              type: "string",
+              description: "Ví dụ: Instagram",
+              validation: (rule) => rule.required(),
+            }),
             defineField({
               name: "url",
               title: "Địa chỉ",
@@ -190,6 +217,21 @@ export const settings = defineType({
           preview: { select: { title: "label", subtitle: "url" } },
         }),
       ],
+    }),
+    defineField({
+      name: "hidePlayground",
+      title: "Ẩn trang Playground",
+      type: "boolean",
+      fieldset: "menu",
+      initialValue: false,
+    }),
+    defineField({
+      name: "hideBlogs",
+      title: "Ẩn trang Blogs",
+      type: "boolean",
+      fieldset: "menu",
+      initialValue: false,
+      description: 'Trang Blogs hiện chỉ ghi "Coming soon". Bật lên để ẩn cho đến khi có bài viết.',
     }),
     defineField({
       name: "seoDescription",

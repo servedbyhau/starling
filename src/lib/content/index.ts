@@ -179,6 +179,7 @@ export async function getSitemapData(): Promise<SitemapData> {
   const updated = (id: string) => data.pages.find((p) => p._id === id)?._updatedAt;
   return {
     pages: { home: updated("homePage"), about: updated("aboutPage"), playground: updated("playgroundPage") },
+    showPlayground: data.showPlayground,
     // Same rule as the project page: one without a usable cover is a 404, so it is left out.
     projects: data.projects.filter((p) => toMedia(p.cover)).map((p) => ({ slug: p.slug, updatedAt: p._updatedAt })),
   };
@@ -203,6 +204,7 @@ const DEFAULT_SETTINGS: Settings = {
   email: "",
   timeZone: "Asia/Ho_Chi_Minh",
   socials: [],
+  menu: { playground: true, blogs: true },
   seo: {},
 };
 
@@ -215,6 +217,7 @@ export async function getSettings(): Promise<Settings> {
     location: data.location ?? undefined,
     timeZone: data.timeZone || DEFAULT_SETTINGS.timeZone,
     socials: data.socials,
+    menu: data.menu,
     seo: { description: data.seoDescription ?? undefined, image: toImage(data.seoImage) },
   };
 }
