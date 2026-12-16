@@ -63,3 +63,9 @@ export const PLAYGROUND_QUERY = defineQuery(`*[_id == "playgroundPage"][0] {
 
 /** Categories that at least one visible project uses, in the admin's order. */
 export const CATEGORIES_QUERY = defineQuery(`*[_type == "category" && defined(slug.current) && count(*[${visible} && references(^._id)]) > 0] | order(orderRank) { title, "slug": slug.current }`);
+
+/** For the sitemap: when each public page last changed. */
+export const SITEMAP_QUERY = defineQuery(`{
+  "projects": *[${visible}] | order(orderRank) { "slug": slug.current, _updatedAt, "cover": cover${media} },
+  "pages": *[_id in ["homePage", "aboutPage", "playgroundPage"]] { _id, _updatedAt }
+}`);

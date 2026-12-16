@@ -6,7 +6,8 @@ import s from "@/components/sites/starling/starling.module.css";
 import { WorkFilter, WorkFilterFallback } from "@/components/sites/starling/WorkFilter";
 import { getCategories, getHomePage, getProjects } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Work" };
+/** Filtered views (?category=…) point search engines back to the full list. */
+export const metadata: Metadata = { title: "Work", alternates: { canonical: "/work" } };
 
 export default async function Page() {
   const [works, categories, home] = await Promise.all([getProjects(), getCategories(), getHomePage()]);

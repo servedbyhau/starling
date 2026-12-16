@@ -10,6 +10,7 @@ import {
   PROJECT_QUERY,
   PROJECTS_QUERY,
   SETTINGS_QUERY,
+  SITEMAP_QUERY,
 } from "./queries";
 import type { PROJECT_QUERY_RESULT, PROJECTS_QUERY_RESULT } from "./sanity.types";
 import { fetchContent } from "./fetch";
@@ -25,6 +26,8 @@ import type {
   Project,
   ProjectCard,
   Settings,
+  ShareImage,
+  SitemapData,
 } from "./types";
 
 export type * from "./types";
@@ -95,7 +98,12 @@ function toBlock(raw: RawProject["blocks"][number]): Block | null {
       return { key: raw._key, type: "gallery", layout: raw.layout, columns: raw.columns ?? 2, items };
     }
     case "textSection":
-      return { key: raw._key, type: "textSection", heading: raw.heading ?? undefined, paragraphs: paragraphs(raw.body) };
+      return {
+        key: raw._key,
+        type: "textSection",
+        heading: raw.heading ?? undefined,
+        paragraphs: paragraphs(raw.body),
+      };
     default:
       return null;
   }
@@ -145,6 +153,37 @@ export async function getProject(slug: string): Promise<Project | null> {
   };
 }
 
+/**
+ * The size social networks show for link previews (1200 × 630, about 1.91:1). Sanity's CDN crops
+ * to it around the hotspot set in the admin, as JPEG because some apps (Zalo, older Facebook
+ * crawlers) do not read WebP.
+ */
+export function toShareImage(image: ImageAsset): ShareImage {
+  const url = new URL(image.url);
+  url.searchParams.set("w", "1200");
+  url.searchParams.set("h", "630");
+  url.searchParams.set("fit", "crop");
+  if (image.focus) {
+    url.searchParams.set("crop", "focalpoint");
+    url.searchParams.set("fp-x", image.focus.x.toFixed(3));
+    url.searchParams.set("fp-y", image.focus.y.toFixed(3));
+  }
+  url.searchParams.set("fm", "jpg");
+  url.searchParams.set("q", "80");
+  return { url: url.toString(), width: 1200, height: 630 };
+}
+
+/** Published pages and projects with the time each last changed. No request needed. */
+export async function getSitemapData(): Promise<SitemapData> {
+  const data = await fetchContent(SITEMAP_QUERY, {}, { published: true });
+  const updated = (id: string) => data.pages.find((p) => p._id === id)?._updatedAt;
+  return {
+    pages: { home: updated("homePage"), about: updated("aboutPage"), playground: updated("playgroundPage") },
+    // Same rule as the project page: one without a usable cover is a 404, so it is left out.
+    projects: data.projects.filter((p) => toMedia(p.cover)).map((p) => ({ slug: p.slug, updatedAt: p._updatedAt })),
+  };
+}
+
 export async function getCategories(): Promise<Category[]> {
   const data = await fetchContent(CATEGORIES_QUERY);
   return data;
@@ -153,7 +192,10 @@ export async function getCategories(): Promise<Category[]> {
 /** For generateStaticParams at build time: published projects only, no request needed. */
 export async function getProjectSlugs(): Promise<string[]> {
   const data = await fetchContent(PROJECTS_QUERY, {}, { published: true });
-  return data.map(toCard).filter(isPresent).map((p) => p.slug);
+  return data
+    .map(toCard)
+    .filter(isPresent)
+    .map((p) => p.slug);
 }
 
 const DEFAULT_SETTINGS: Settings = {

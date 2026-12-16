@@ -881,6 +881,36 @@ export type CATEGORIES_QUERY_RESULT = Array<{
   slug: string;
 }>;
 
+// Source: src/lib/content/queries.ts
+// Variable: SITEMAP_QUERY
+// Query: {  "projects": *[_type == "project" && defined(slug.current) && hidden != true] | order(orderRank) { "slug": slug.current, _updatedAt, "cover": cover{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },  "pages": *[_id in ["homePage", "aboutPage", "playgroundPage"]] { _id, _updatedAt }}
+export type SITEMAP_QUERY_RESULT = {
+  projects: Array<{
+    slug: string;
+    _updatedAt: string;
+    cover: {
+      image: {
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        lqip: string | null;
+        hotspot: SanityImageHotspot | null;
+      } | null;
+      video: {
+        url: string;
+        mimeType: string;
+      } | null;
+      playback: "loop" | "player" | null;
+      alt: string;
+      caption: string | null;
+    };
+  }>;
+  pages: Array<{
+    _id: string;
+    _updatedAt: string;
+  }>;
+};
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
@@ -891,6 +921,7 @@ declare global {
     '*[_id == "aboutPage"][0] {\n  title, name,\n  "roles": coalesce(roles, []),\n  "columns": coalesce(columns[]{ title, body }, [])\n}': ABOUT_QUERY_RESULT;
     '*[_id == "playgroundPage"][0] {\n  title, intro,\n  "items": coalesce(items[]{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption }, [])\n}': PLAYGROUND_QUERY_RESULT;
     '*[_type == "category" && defined(slug.current) && count(*[_type == "project" && defined(slug.current) && hidden != true && references(^._id)]) > 0] | order(orderRank) { title, "slug": slug.current }': CATEGORIES_QUERY_RESULT;
+    '{\n  "projects": *[_type == "project" && defined(slug.current) && hidden != true] | order(orderRank) { "slug": slug.current, _updatedAt, "cover": cover{ "image": image{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip, hotspot }, "video": video.asset->{ url, mimeType }, playback, alt, caption } },\n  "pages": *[_id in ["homePage", "aboutPage", "playgroundPage"]] { _id, _updatedAt }\n}': SITEMAP_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

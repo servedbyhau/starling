@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk } from "next/font/google";
 
+import { siteUrl } from "@/lib/site-url";
+
 import "./globals.css";
 
 /*
@@ -14,8 +16,11 @@ const mori = Hanken_Grotesk({
   display: "swap",
 });
 
-/** Fallback only: the public pages take their titles and description from the admin settings. */
-export const metadata: Metadata = { title: "Starling" };
+/**
+ * Fallback title only: the public pages take theirs from the admin settings. metadataBase turns
+ * relative links in metadata (canonical, share images) into full addresses on the real domain.
+ */
+export const metadata: Metadata = { title: "Starling", metadataBase: siteUrl };
 
 export const viewport: Viewport = {
   width: "device-width",

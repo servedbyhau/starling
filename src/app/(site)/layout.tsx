@@ -3,7 +3,8 @@ import { stegaClean } from "next-sanity";
 import { preconnect } from "react-dom";
 
 import { SiteChrome } from "@/components/sites/starling/SiteChrome";
-import { getSettings } from "@/lib/content";
+import { getSettings, toShareImage } from "@/lib/content";
+import { DEFAULT_SHARE_IMAGE } from "@/lib/site-url";
 
 export async function generateMetadata(): Promise<Metadata> {
   // stegaClean: no click-to-edit markers in the tab title while previewing drafts.
@@ -11,9 +12,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: `${siteName} — Illustrator, Motion & Graphic Designer`, template: `%s — ${siteName}` },
     ...(seo.description ? { description: seo.description } : {}),
+    // Each page sets its own canonical address; none here, or every page would inherit "/".
     openGraph: {
+      type: "website",
       siteName,
-      ...(seo.image ? { images: [{ url: seo.image.url, width: seo.image.width, height: seo.image.height }] } : {}),
+      images: [seo.image ? toShareImage(seo.image) : DEFAULT_SHARE_IMAGE],
     },
   };
 }

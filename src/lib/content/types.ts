@@ -83,3 +83,12 @@ export type AboutPage = {
 };
 
 export type PlaygroundPage = { title: string; intro?: string; items: Media[] };
+
+/** An image sized for link previews on social networks. */
+export type ShareImage = { url: string; width: number; height: number };
+
+export type SitemapData = {
+  /** ISO time each page last changed; missing when the page was never saved in the admin. */
+  pages: { home?: string; about?: string; playground?: string };
+  projects: { slug: string; updatedAt: string }[];
+};
