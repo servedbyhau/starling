@@ -769,11 +769,12 @@ a.card:hover .cardTitle::after {
 }
 
 /* Text sections get the same breathing room as Challenge / Solution. */
-.blocks > .blockText {
+/* Each block sits in its own wrapper (the drag handle in the admin preview). */
+.blocks > * > .blockText {
   margin: calc(3.4 * var(--b)) 0;
 }
 
-.blocks > .blockText:first-child {
+.blocks > :first-child > .blockText {
   margin-top: 0;
 }
 

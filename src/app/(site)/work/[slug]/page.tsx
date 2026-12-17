@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { stegaClean } from "next-sanity";
 
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 }
 
 export default async function Page({ params }: PageProps<"/work/[slug]">) {
-  const project = await getProject((await params).slug);
+  const [project, { isEnabled: preview }] = await Promise.all([getProject((await params).slug), draftMode()]);
   if (!project) notFound();
-  return <ProjectPage project={project} />;
+  return <ProjectPage project={project} editable={preview} />;
 }

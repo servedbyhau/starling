@@ -2,6 +2,10 @@
  * The only door between the site and the CMS: pages call these functions and get the site's
  * own types (./types). To move to another CMS, rewrite this folder and leave the components.
  */
+import { createDataAttribute, stegaClean } from "next-sanity";
+
+import { dataset, projectId, studioBasePath } from "@/sanity/env";
+
 import {
   ABOUT_QUERY,
   CATEGORIES_QUERY,
@@ -136,6 +140,7 @@ export async function getProject(slug: string): Promise<Project | null> {
 
   return {
     ...card,
+    id: stegaClean(raw.id),
     subtitle: raw.subtitle ?? undefined,
     hero: toMedia(raw.hero) ?? card.cover,
     team: raw.team.map((m) => ({ name: m.name, role: m.role ?? undefined })),
@@ -260,3 +265,17 @@ export async function getPlaygroundPage(): Promise<PlaygroundPage> {
 
 export { SanityLive } from "./sanity";
 export { CONTENT_CACHE_TAG } from "./fetch";
+
+/**
+ * Marks a project block in the admin preview, so it can be dragged to another place,
+ * duplicated or removed right on the page.
+ */
+export const blockEditAttribute = (project: string, key: string) =>
+  createDataAttribute({
+    projectId,
+    dataset,
+    baseUrl: studioBasePath,
+    id: project,
+    type: "project",
+    path: `content[_key=="${stegaClean(key)}"]`,
+  }).toString();

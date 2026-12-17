@@ -38,6 +38,8 @@ export type Block =
   | { key: string; type: "textSection"; heading?: string; paragraphs: string[] };
 
 export type Project = ProjectCard & {
+  /** Document id, for click-to-edit and drag-and-drop in the admin preview. */
+  id: string;
   subtitle?: string;
   hero: Media;
   team: { name: string; role?: string }[];

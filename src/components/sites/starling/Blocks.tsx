@@ -1,4 +1,4 @@
-import type { Block } from "@/lib/content";
+import { type Block, blockEditAttribute } from "@/lib/content";
 
 import { MediaFrame, mediaRatio } from "./Media";
 import s from "./starling.module.css";
@@ -58,13 +58,18 @@ function BlockView({ block }: { block: Block }) {
   }
 }
 
-/** The owner's drag-and-drop blocks of a project page, with fixed spacing between them. */
-export function Blocks({ blocks }: { blocks: Block[] }) {
+/**
+ * The owner's drag-and-drop blocks of a project page, with fixed spacing between them.
+ * In the admin preview (`editProject` set) each block can be dragged, duplicated or removed on the page.
+ */
+export function Blocks({ blocks, editProject }: { blocks: Block[]; editProject?: string }) {
   if (!blocks.length) return null;
   return (
     <div className={s.blocks}>
       {blocks.map((block) => (
-        <BlockView key={block.key} block={block} />
+        <div key={block.key} data-sanity={editProject ? blockEditAttribute(editProject, block.key) : undefined}>
+          <BlockView block={block} />
+        </div>
       ))}
     </div>
   );

@@ -15,6 +15,7 @@ const card = `"slug": slug.current, title, "categories": coalesce(categories[]->
 export const PROJECTS_QUERY = defineQuery(`*[${visible}] | order(orderRank) { ${card} }`);
 
 export const PROJECT_QUERY = defineQuery(`*[${visible} && slug.current == $slug][0] {
+  "id": _id,
   ${card},
   subtitle,
   "hero": coalesce(hero, cover)${media},

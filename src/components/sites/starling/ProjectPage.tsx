@@ -31,7 +31,8 @@ function CaseNav({ next, top = false }: { next: Project["next"]; top?: boolean }
 }
 
 /** A project page: fixed header part (title, hero, facts, challenge, solution), then the owner's blocks. */
-export function ProjectPage({ project }: { project: Project }) {
+/** `editable`: shown in the admin preview, where blocks can be dragged on the page. */
+export function ProjectPage({ project, editable }: { project: Project; editable?: boolean }) {
   const meta = [
     {
       label: "Team",
@@ -80,7 +81,7 @@ export function ProjectPage({ project }: { project: Project }) {
         </div>
       )}
 
-      <Blocks blocks={project.blocks} />
+      <Blocks blocks={project.blocks} editProject={editable ? project.id : undefined} />
       <CaseNav next={project.next} />
     </article>
   );
