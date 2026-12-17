@@ -7,7 +7,7 @@ import dynamic from "next/dynamic";
  * bundled into every public page (Next ships every client component a layout imports),
  * adding ~70 KB of scripts that visitors never use.
  */
-const VisualEditing = dynamic(() => import("next-sanity/visual-editing").then((m) => m.VisualEditing), {
+const VisualEditing = dynamic(() => import("./VisualEditingTools").then((m) => m.VisualEditingTools), {
   ssr: false,
 });
 const DraftModeBar = dynamic(() => import("./DraftModeBar").then((m) => m.DraftModeBar), { ssr: false });

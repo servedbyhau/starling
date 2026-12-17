@@ -31,17 +31,25 @@ export type ProjectCard = {
   cover: Media;
 };
 
+/**
+ * A block of a project page. On the public site every block is complete. In the admin preview
+ * blocks still being filled in are kept, with their missing pictures left undefined, so the
+ * page can show "pick a picture" spots where they go.
+ */
 export type Block =
-  | { key: string; type: "mediaFull"; media: Media }
-  | { key: string; type: "mediaPair"; left: Media; right: Media }
+  | { key: string; type: "mediaFull"; media?: Media }
+  | { key: string; type: "mediaPair"; left?: Media; right?: Media }
   | { key: string; type: "gallery"; layout: "grid" | "rows"; columns: number; items: Media[] }
   | { key: string; type: "textSection"; heading?: string; paragraphs: string[] };
 
-export type Project = ProjectCard & {
+export type Project = Omit<ProjectCard, "cover"> & {
   /** Document id, for click-to-edit and drag-and-drop in the admin preview. */
   id: string;
+  /** Hidden from the site; only the admin preview shows it. */
+  hidden: boolean;
   subtitle?: string;
-  hero: Media;
+  /** Always set on the public site (a project needs a cover); may be missing in the admin preview. */
+  hero?: Media;
   team: { name: string; role?: string }[];
   client?: string;
   industry: string[];

@@ -699,6 +699,44 @@ a.card:hover .cardTitle::after {
   margin-top: 1.2em;
 }
 
+/* ---------- Admin preview only: spots still to fill in, hidden-project notice ---------- */
+
+.editSpotMedia,
+.editSpotLine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(1.5 * var(--b));
+  border: 1px dashed rgb(255 255 255 / 0.4);
+  border-radius: calc(1.4 * var(--b));
+  background: rgb(120 148 248 / 0.08);
+  color: rgb(255 255 255 / 0.8);
+  font-size: calc(1.3 * var(--b));
+  text-align: center;
+  cursor: pointer;
+}
+
+.editSpotMedia {
+  aspect-ratio: 16 / 9;
+}
+
+.caseHero > .editSpotMedia {
+  height: 100%;
+  border-radius: inherit;
+}
+
+.editSpotLine {
+  margin-top: calc(3 * var(--b));
+}
+
+.editNotice {
+  margin-top: calc(2 * var(--b));
+  padding: var(--b) calc(1.5 * var(--b));
+  border-radius: calc(0.8 * var(--b));
+  background: #fff1d6;
+  color: #5c3d00;
+}
+
 /* ---------- Media (images and videos from the admin) ---------- */
 
 .video {

@@ -11,6 +11,7 @@ import { apiVersion, dataset, projectId, studioBasePath } from "./src/sanity/env
 import { resolve } from "./src/sanity/presentation";
 import { schemaTypes, SINGLETONS } from "./src/sanity/schemaTypes";
 import { structure } from "./src/sanity/structure";
+import { starlingTools } from "./src/sanity/tools";
 
 /** Actions a singleton keeps: no duplicate, no delete. */
 const SINGLETON_ACTIONS = new Set(["publish", "discardChanges", "restore"]);
@@ -29,14 +30,20 @@ export default defineConfig({
     actions: (actions, { schemaType }) =>
       SINGLETONS.has(schemaType) ? actions.filter(({ action }) => action && SINGLETON_ACTIONS.has(action)) : actions,
   },
+  // Features the owner does not use, hidden so the admin stays simple.
+  releases: { enabled: false },
+  scheduledDrafts: { enabled: false },
+  tasks: { enabled: false },
   plugins: [
-    structureTool({ structure }),
+    // First, so "Bắt đầu" is the screen the admin opens on.
+    starlingTools(),
     // Side-by-side editing: the real site with unpublished changes next to the form.
     presentationTool({
       title: "Xem trực quan",
       resolve,
       previewUrl: { previewMode: { enable: "/api/draft-mode/enable" } },
     }),
+    structureTool({ structure, title: "Tất cả nội dung" }),
     viVNLocale(),
     // GROQ playground for development only.
     ...(process.env.NODE_ENV === "development" ? [visionTool({ defaultApiVersion: apiVersion })] : []),

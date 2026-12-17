@@ -14,8 +14,10 @@ const card = `"slug": slug.current, title, "categories": coalesce(categories[]->
 
 export const PROJECTS_QUERY = defineQuery(`*[${visible}] | order(orderRank) { ${card} }`);
 
-export const PROJECT_QUERY = defineQuery(`*[${visible} && slug.current == $slug][0] {
+/** `$preview`: the admin preview also shows hidden projects, so the owner can still edit them. */
+export const PROJECT_QUERY = defineQuery(`*[_type == "project" && slug.current == $slug && ($preview || hidden != true)][0] {
   "id": _id,
+  "hidden": hidden == true,
   ${card},
   subtitle,
   "hero": coalesce(hero, cover)${media},

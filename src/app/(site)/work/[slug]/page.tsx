@@ -14,7 +14,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   // stegaClean: no click-to-edit markers in the tab title while previewing drafts.
-  const [project, settings] = stegaClean(await Promise.all([getProject(slug), getSettings()]));
+  const { isEnabled: preview } = await draftMode();
+  const [project, settings] = stegaClean(await Promise.all([getProject(slug, { preview }), getSettings()]));
   if (!project) return {};
   const { image, description } = project.seo;
   return {
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 }
 
 export default async function Page({ params }: PageProps<"/work/[slug]">) {
-  const [project, { isEnabled: preview }] = await Promise.all([getProject((await params).slug), draftMode()]);
+  const [{ slug }, { isEnabled: preview }] = await Promise.all([params, draftMode()]);
+  const project = await getProject(slug, { preview });
   if (!project) notFound();
   return <ProjectPage project={project} editable={preview} />;
 }

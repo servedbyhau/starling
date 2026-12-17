@@ -66,7 +66,9 @@ function toMedia(raw: RawMedia | null | undefined): Media | undefined {
   const image = toImage(raw.image);
   const video = raw.video?.url ? { url: raw.video.url, mimeType: raw.video.mimeType || undefined } : undefined;
   if (!image && !video) return undefined;
-  return { image, video, playback: raw.playback ?? "loop", alt: raw.alt ?? "", caption: raw.caption ?? undefined };
+  // alt carries no click-to-edit marker: in an attribute it would make the picture, not its block,
+  // the thing the admin preview selects (and screen readers would get the hidden characters).
+  return { image, video, playback: raw.playback ?? "loop", alt: stegaClean(raw.alt ?? ""), caption: raw.caption ?? undefined };
 }
 
 const mediaList = (items: (RawMedia | null)[] | null | undefined) =>
@@ -85,21 +87,25 @@ function toCard(raw: PROJECTS_QUERY_RESULT[number]): ProjectCard | null {
   return { slug: raw.slug, title: raw.title, categories: raw.categories, cover };
 }
 
-function toBlock(raw: RawProject["blocks"][number]): Block | null {
+/**
+ * One block of a project page. Blocks still missing their pictures are dropped, except in the
+ * admin preview (`keepUnfinished`), where the page shows a spot to pick them.
+ */
+function toBlock(raw: RawProject["blocks"][number], keepUnfinished: boolean): Block | null {
   switch (raw._type) {
     case "mediaFull": {
       const media = toMedia(raw.media);
-      return media ? { key: raw._key, type: "mediaFull", media } : null;
+      return media || keepUnfinished ? { key: raw._key, type: "mediaFull", media } : null;
     }
     case "mediaPair": {
       const left = toMedia(raw.left);
       const right = toMedia(raw.right);
-      return left && right ? { key: raw._key, type: "mediaPair", left, right } : null;
+      return (left && right) || keepUnfinished ? { key: raw._key, type: "mediaPair", left, right } : null;
     }
     case "gallery": {
       const items = mediaList(raw.items);
-      if (!items.length) return null;
-      return { key: raw._key, type: "gallery", layout: raw.layout, columns: raw.columns ?? 2, items };
+      if (!items.length && !keepUnfinished) return null;
+      return { key: raw._key, type: "gallery", layout: raw.layout ?? "grid", columns: raw.columns ?? 2, items };
     }
     case "textSection":
       return {
@@ -129,30 +135,37 @@ export async function getProjects(): Promise<ProjectCard[]> {
   return data.map(toCard).filter(isPresent);
 }
 
-export async function getProject(slug: string): Promise<Project | null> {
-  const [raw, all] = await Promise.all([fetchContent(PROJECT_QUERY, { slug }), getProjects()]);
+/**
+ * A project page. `preview` (the admin preview) also returns hidden projects, projects without a
+ * cover yet and unfinished blocks, so the owner sees a new project take shape while filling it in.
+ */
+export async function getProject(slug: string, { preview = false } = {}): Promise<Project | null> {
+  const [raw, all] = await Promise.all([fetchContent(PROJECT_QUERY, { slug, preview }), getProjects()]);
   if (!raw) return null;
-  const card = toCard(raw);
-  if (!card) return null;
+  const cover = toMedia(raw.cover);
+  if (!cover && !preview) return null;
 
   const index = all.findIndex((p) => p.slug === slug);
   const next = all.length > 1 && index !== -1 ? all[(index + 1) % all.length] : null;
 
   return {
-    ...card,
+    slug: raw.slug,
+    title: raw.title,
+    categories: raw.categories,
     id: stegaClean(raw.id),
+    hidden: raw.hidden,
     subtitle: raw.subtitle ?? undefined,
-    hero: toMedia(raw.hero) ?? card.cover,
+    hero: toMedia(raw.hero) ?? cover,
     team: raw.team.map((m) => ({ name: m.name, role: m.role ?? undefined })),
     client: raw.client ?? undefined,
     industry: raw.industry,
     service: raw.service,
     challenge: raw.challenge ?? undefined,
     solution: raw.solution ?? undefined,
-    blocks: raw.blocks.map(toBlock).filter(isPresent),
+    blocks: raw.blocks.map((block) => toBlock(block, preview)).filter(isPresent),
     seo: {
       description: raw.seoDescription || excerpt(raw.challenge) || undefined,
-      image: toImage(raw.seoImage) ?? card.cover.image,
+      image: toImage(raw.seoImage) ?? cover?.image,
     },
     next: next ? { slug: next.slug, title: next.title } : null,
   };
@@ -267,15 +280,17 @@ export { SanityLive } from "./sanity";
 export { CONTENT_CACHE_TAG } from "./fetch";
 
 /**
+ * Marks a spot of a project page in the admin preview: clicking it opens that field in the form.
+ * `path` is a field path such as `cover` or `content[_key=="abc"].media`.
+ */
+export const projectEditAttribute = (project: string, path: string) =>
+  createDataAttribute({ projectId, dataset, baseUrl: studioBasePath, id: project, type: "project", path }).toString();
+
+/** The path of one block of a project, from its key. */
+export const blockPath = (key: string) => `content[_key=="${stegaClean(key)}"]`;
+
+/**
  * Marks a project block in the admin preview, so it can be dragged to another place,
  * duplicated or removed right on the page.
  */
-export const blockEditAttribute = (project: string, key: string) =>
-  createDataAttribute({
-    projectId,
-    dataset,
-    baseUrl: studioBasePath,
-    id: project,
-    type: "project",
-    path: `content[_key=="${stegaClean(key)}"]`,
-  }).toString();
+export const blockEditAttribute = (project: string, key: string) => projectEditAttribute(project, blockPath(key));
