@@ -216,11 +216,14 @@
   opacity: 0.6;
 }
 
-/* ---------- Home: showreel, starting right under the first screen ---------- */
+/* ---------- Home: showreel, under the first screen ---------- */
 
+/* Black space above the video, as tall as the space under the hero rule, so the video
+   does not touch the periwinkle edge (gydient has one dark background, so its gap reads as space). */
 .showreel {
   display: flex;
   justify-content: center;
+  padding-top: calc(6.2 * var(--b));
   padding-bottom: calc(3.8 * var(--b));
   background: var(--ink);
 }
