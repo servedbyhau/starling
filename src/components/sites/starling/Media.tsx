@@ -12,12 +12,14 @@ type FillProps = {
   priority?: boolean;
   /** Let a video without a poster resize its box to its own aspect ratio. */
   adaptive?: boolean;
+  /** Overrides the editor's choice: the showreel always has sound, covers never do. */
+  playback?: MediaData["playback"];
 };
 
 const posterUrl = (url: string) => `${url}?w=1600&fit=max&auto=format`;
 
 /** Fills its positioned parent (object-fit: cover), keeping the chosen focus point in frame. */
-export function MediaFill({ media, sizes, priority, adaptive }: FillProps) {
+export function MediaFill({ media, sizes, priority, adaptive, playback }: FillProps) {
   const { image, video } = media;
   const objectPosition = image?.focus ? `${image.focus.x * 100}% ${image.focus.y * 100}%` : undefined;
 
@@ -27,7 +29,7 @@ export function MediaFill({ media, sizes, priority, adaptive }: FillProps) {
         src={video.url}
         type={video.mimeType}
         poster={image ? posterUrl(image.url) : undefined}
-        playback={media.playback}
+        playback={playback ?? media.playback}
         label={media.alt}
         objectPosition={objectPosition}
         adaptive={adaptive && !image}
@@ -51,12 +53,18 @@ export function MediaFill({ media, sizes, priority, adaptive }: FillProps) {
 }
 
 /** Media at its own aspect ratio, with rounded corners and an optional caption below. */
-export function MediaFrame({ media, sizes, priority, className }: Omit<FillProps, "adaptive"> & { className?: string }) {
+export function MediaFrame({
+  media,
+  sizes,
+  priority,
+  className,
+  playback,
+}: Omit<FillProps, "adaptive"> & { className?: string }) {
   const ratio = media.image ? media.image.width / media.image.height : undefined;
   return (
     <figure className={[s.mediaFrame, className].filter(Boolean).join(" ")}>
       <div className={s.mediaBox} style={ratio ? { aspectRatio: ratio } : undefined}>
-        <MediaFill media={media} sizes={sizes} priority={priority} adaptive />
+        <MediaFill media={media} sizes={sizes} priority={priority} playback={playback} adaptive />
       </div>
       {media.caption && <figcaption className={s.caption}>{media.caption}</figcaption>}
     </figure>

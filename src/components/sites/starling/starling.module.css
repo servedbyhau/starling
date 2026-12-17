@@ -709,6 +709,37 @@ a.card:hover .cardTitle::after {
   object-fit: cover;
 }
 
+/* "Sound on" over videos with sound (browsers only autoplay them muted). */
+.soundButton {
+  position: absolute;
+  right: calc(1.2 * var(--b));
+  bottom: calc(1.2 * var(--b));
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.5 * var(--b));
+  padding: calc(0.6 * var(--b)) calc(1.1 * var(--b));
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font: inherit;
+  font-size: calc(1.1 * var(--b));
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.soundButton:hover {
+  background: rgb(0 0 0 / 0.85);
+}
+
+.soundButton:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
 .mediaFrame {
   min-width: 0;
 }

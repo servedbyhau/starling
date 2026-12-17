@@ -15,7 +15,7 @@ function WorkCard({ work, priority, heading: Title }: { work: ProjectCard; prior
       data-categories={work.categories.map((c) => c.slug).join(" ")}
     >
       <div className={s.cardMedia}>
-        <MediaFill media={work.cover} sizes="(max-width: 700px) 100vw, 48vw" priority={priority} />
+        <MediaFill media={work.cover} sizes="(max-width: 700px) 100vw, 48vw" priority={priority} playback="loop" />
       </div>
       {work.categories.length > 0 && (
         <ul className={s.tags} aria-label="Categories">

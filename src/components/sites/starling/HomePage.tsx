@@ -52,7 +52,7 @@ export function HomePage({ home, settings }: { home: HomeData; settings: Setting
       {home.showreel && (
         <section className={s.showreel} aria-label="Showreel">
           <div className={s.showreelMedia}>
-            <MediaFill media={home.showreel} sizes="(max-width: 700px) 100vw, 76vw" />
+            <MediaFill media={home.showreel} sizes="(max-width: 700px) 100vw, 76vw" playback="player" />
           </div>
         </section>
       )}

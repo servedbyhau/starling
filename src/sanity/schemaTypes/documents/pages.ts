@@ -44,7 +44,7 @@ export const homePage = defineType({
       title: "Showreel",
       type: "media",
       group: "works",
-      description: 'Ảnh hoặc video lớn dưới phần đầu trang. Video dài nên chọn "Có nút play".',
+      description: "Ảnh hoặc video lớn dưới phần đầu trang. Video tự chạy, người xem bấm nút loa để nghe tiếng.",
     }),
     defineField({
       name: "selectedWorks",

@@ -12,13 +12,23 @@ export type Playback = keyof typeof LIMITS;
 
 /** Video choices shared by every place a video can go. */
 export const PLAYBACK_OPTIONS = [
-  { title: "Tự chạy, lặp lại, không tiếng (clip ngắn)", value: "loop" },
-  { title: "Có nút play và tiếng (video dài, showreel)", value: "player" },
+  { title: "Clip ngắn: tự chạy, lặp lại, không có tiếng", value: "loop" },
+  { title: "Video có tiếng: tự chạy, người xem bấm nút loa để nghe", value: "player" },
 ];
+
+/**
+ * Fields whose playback is fixed, so the editor does not choose it:
+ * the home showreel always plays with sound, project covers (inside links) never do.
+ */
+export function fixedPlayback(path: readonly unknown[] | undefined): Playback | undefined {
+  if (path?.[0] === "showreel") return "player";
+  if (path?.[0] === "cover") return "loop";
+  return undefined;
+}
 
 export const VIDEO_ACCEPT = "video/mp4,video/webm";
 export const VIDEO_HELP =
-  "MP4 (H.264) hoặc WebM. Clip lặp: 720p, không tiếng, dưới 5 MB. Video dài: 1080p, dưới 60 MB.";
+  "MP4 (H.264) hoặc WebM. Clip ngắn: 720p, dưới 5 MB. Video có tiếng: 1080p, dưới 60 MB.";
 
 /**
  * Warns (never blocks) when an uploaded video is heavier than its kind should be.
@@ -33,7 +43,7 @@ export async function videoSizeWarning(
   const size = await context
     .getClient({ apiVersion })
     .fetch<number | null>("*[_id == $ref][0].size", { ref: assetRef });
-  const limit = LIMITS[playback ?? "loop"];
+  const limit = LIMITS[fixedPlayback(context.path) ?? playback ?? "loop"];
   if (!size || size <= limit) return true;
   return `File nặng ${(size / MB).toFixed(1)} MB, nên dưới ${limit / MB} MB để site tải nhanh và không tốn băng thông.`;
 }
@@ -81,7 +91,7 @@ export const media = defineType({
         layout: "radio",
       },
       initialValue: "loop",
-      hidden: ({ parent }) => !(parent as MediaValue | undefined)?.video?.asset,
+      hidden: ({ parent, path }) => !(parent as MediaValue | undefined)?.video?.asset || !!fixedPlayback(path),
     }),
     defineField({
       name: "alt",

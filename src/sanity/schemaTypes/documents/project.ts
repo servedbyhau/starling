@@ -69,7 +69,7 @@ export const project = defineType({
       title: "Ảnh bìa",
       type: "media",
       group: "main",
-      description: "Hiện ở trang Work và Selected Works. Có thể là clip ngắn tự chạy.",
+      description: "Hiện ở trang Work và Selected Works. Có thể là clip ngắn: tự chạy, lặp lại, không có tiếng.",
       validation: (rule) => rule.required(),
     }),
     defineField({
